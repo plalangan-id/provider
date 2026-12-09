@@ -127,7 +127,7 @@
             <main id="main-content" class="px-5 space-y-5 flex-1 overflow-y-auto no-scrollbar pt-2">
             </main>
 
-            <!-- BOTTOM NAVIGATION BAR MEMBER (TOMBOL KE-4: IURAN -> RIWAYAT) -->
+            <!-- BOTTOM NAVIGATION BAR MEMBER -->
             <nav id="bottom-nav-bar" class="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md rounded-2xl shadow-lg border border-slate-100 p-2 flex justify-between items-center z-50">
                 <button onclick="switchTab('home')" id="nav-home" class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-blue-600 rounded-xl transition-all">
                     <div class="w-8 h-8 icon-3d-blue rounded-xl flex items-center justify-center mb-1">
@@ -165,6 +165,80 @@
     </div>
 
     <!-- ========================================================================
+       [SEKAT MODAL STRUK DIGITAL / INVOICE RESMI]
+       ======================================================================== -->
+    <div id="modal-struk-digital" onclick="if(event.target === this) tutupStrukDigital()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] hidden flex items-center justify-center p-5">
+        <div class="bg-white w-full max-w-[340px] rounded-3xl shadow-2xl overflow-hidden border border-slate-200 animate-[fadeIn_0.15s_ease-out]">
+            <!-- HEADER STRUK -->
+            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-5 text-center text-white relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-20 h-20 bg-emerald-500/15 rounded-full"></div>
+                <div class="w-11 h-11 bg-emerald-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-2 shadow-lg shadow-emerald-500/30">
+                    <i class="fa-solid fa-circle-check text-xl"></i>
+                </div>
+                <h3 class="text-base font-extrabold tracking-tight">
+                    <span class="text-amber-400">PLALANGAN</span><span class="text-blue-400">.NET</span>
+                </h3>
+                <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase mt-0.5">Bukti Pembayaran Sah</p>
+            </div>
+
+            <!-- ISI RINCIAN STRUK -->
+            <div class="p-5 space-y-3 text-xs relative">
+                <!-- BADGE STEMPEL LUNAS -->
+                <div class="flex justify-center -mt-8 mb-1">
+                    <span class="bg-emerald-100 text-emerald-700 border-2 border-white font-black text-[10px] px-3.5 py-1 rounded-full shadow-sm tracking-widest uppercase">
+                        ✔ PEMBAYARAN LUNAS
+                    </span>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2.5">
+                    <div class="flex justify-between items-center text-[10.5px]">
+                        <span class="text-slate-400 font-medium">No. Referensi</span>
+                        <span id="struk-no-ref" class="font-mono font-bold text-slate-700">-</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[10.5px]">
+                        <span class="text-slate-400 font-medium">Nama Pelanggan</span>
+                        <span id="struk-nama" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[10.5px]">
+                        <span class="text-slate-400 font-medium">ID Pelanggan</span>
+                        <span id="struk-id" class="font-mono font-semibold text-slate-600">-</span>
+                    </div>
+
+                    <div class="border-t border-dashed border-slate-200 my-1"></div>
+
+                    <div class="flex justify-between items-center text-[10.5px]">
+                        <span class="text-slate-400 font-medium">Jenis Layanan</span>
+                        <span id="struk-jenis" class="font-extrabold text-blue-600 uppercase">-</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[10.5px]">
+                        <span class="text-slate-400 font-medium">Periode Tagihan</span>
+                        <span id="struk-periode" class="font-bold text-slate-800 uppercase">-</span>
+                    </div>
+                    <div class="flex justify-between items-center text-[10.5px]">
+                        <span class="text-slate-400 font-medium">Status</span>
+                        <span class="font-black text-emerald-600">LUNAS / TERVERIFIKASI</span>
+                    </div>
+                </div>
+
+                <!-- TOTAL BAYAR -->
+                <div class="bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-3.5 flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-emerald-900">Total Dibayar</span>
+                    <span id="struk-nominal" class="text-base font-black text-emerald-700">Rp 0</span>
+                </div>
+
+                <p class="text-[9.5px] text-center text-slate-400 leading-relaxed pt-0.5">
+                    Simpan atau screenshot struk ini sebagai bukti pembayaran resmi layanan PLALANGAN.NET.
+                </p>
+
+                <!-- TOMBOL TUTUP -->
+                <button onclick="tutupStrukDigital()" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs py-3 rounded-xl shadow-sm transition-all">
+                    TUTUP STRUK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================
        [SEKAT LOGIKA JAVASCRIPT UTAMA]
        ======================================================================== -->
     <script>
@@ -185,6 +259,29 @@
                 cekIdPelanggan();
             }
         });
+
+        // ------------------------------------------------------------------------
+        // Logika Modal Struk Digital
+        // ------------------------------------------------------------------------
+        function bukaStrukDigital(jenis, periode, nominal) {
+            const cleanId = String(activeUserData.idUser || '0000').slice(-4);
+            const cleanPeriode = String(periode || 'BLN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6);
+            const kodeJenis = String(jenis || '').toLowerCase().includes('wifi') ? 'WF' : 'IK';
+            const noRef = `INV-${kodeJenis}-${cleanPeriode}-${cleanId}`;
+
+            document.getElementById('struk-no-ref').innerText = noRef;
+            document.getElementById('struk-nama').innerText = activeUserData.nama;
+            document.getElementById('struk-id').innerText = activeUserData.idUser;
+            document.getElementById('struk-jenis').innerText = jenis;
+            document.getElementById('struk-periode').innerText = periode;
+            document.getElementById('struk-nominal').innerText = `Rp ${Number(nominal || 0).toLocaleString('id-ID')}`;
+
+            document.getElementById('modal-struk-digital').classList.remove('hidden');
+        }
+
+        function tutupStrukDigital() {
+            document.getElementById('modal-struk-digital').classList.add('hidden');
+        }
 
         // ------------------------------------------------------------------------
         // Logika Login & Cek Data Member
@@ -286,7 +383,7 @@
             }
 
             // ====================================================================
-            // [SEKAT TAB 1] TAB HOME (KEMBALI KE VERSI SEBELUMNYA)
+            // [SEKAT TAB 1] TAB HOME
             // ====================================================================
             if (tabName === 'home') {
                 // 1. Data Riwayat Wifi Lengkap (Januari - Sekarang, Terbaru di Atas)
@@ -297,10 +394,12 @@
                     strukWifiHTML = riwayatWifiList.map(item => {
                         const isLunasWifi = (item.status || '').toLowerCase() === 'lunas';
                         const periodeWifi = item.periodeBulan || activeUserData.bulanIni;
-                        const nominalWifi = Number(item.nominal || 0).toLocaleString('id-ID');
+                        const nominalRaw = Number(item.nominal || 0);
+                        const nominalWifi = nominalRaw.toLocaleString('id-ID');
+                        const klikStruk = isLunasWifi ? `onclick="bukaStrukDigital('Iuran Wifi', '${periodeWifi.replace(/'/g, "\\'")}', ${nominalRaw})"` : '';
 
                         return `
-                            <div class="p-1.5 px-2 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-[9.5px]">
+                            <div ${klikStruk} class="p-1.5 px-2 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-[9.5px] ${isLunasWifi ? 'cursor-pointer hover:bg-emerald-50/70 active:scale-[0.99] transition-all' : ''}">
                                 <div class="flex items-center space-x-1.5 min-w-0">
                                     <span class="font-black text-blue-600 uppercase shrink-0">BAYAR WIFI</span>
                                     <span class="text-slate-400 font-medium truncate">• ${periodeWifi}</span>
@@ -315,8 +414,11 @@
                         `;
                     }).join('');
                 } else {
+                    const nominalDefault = Number(String(activeUserData.formattedBasePaket).replace(/\./g, '')) || 0;
+                    const klikStrukDefault = activeUserData.isLunas ? `onclick="bukaStrukDigital('Iuran Wifi', '${activeUserData.bulanIni.replace(/'/g, "\\'")}', ${nominalDefault})"` : '';
+
                     strukWifiHTML = `
-                        <div class="p-1.5 px-2 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-[9.5px]">
+                        <div ${klikStrukDefault} class="p-1.5 px-2 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-[9.5px] ${activeUserData.isLunas ? 'cursor-pointer hover:bg-emerald-50/70 transition-all' : ''}">
                             <div class="flex items-center space-x-1.5 min-w-0">
                                 <span class="font-black text-blue-600 uppercase shrink-0">BAYAR WIFI</span>
                                 <span class="text-slate-400 font-medium truncate">• ${activeUserData.bulanIni}</span>
@@ -340,10 +442,12 @@
                         const isLunas = (item.statusIuran || item.status || '').toLowerCase() === 'lunas';
                         const namaIuran = item.jenisIuran || item.jenis || 'IURAN KAMPUNG';
                         const periode = item.periodeBulan || item.bulan || activeUserData.bulanIni;
-                        const nominal = Number(item.nominal || 0).toLocaleString('id-ID');
+                        const nominalRaw = Number(item.nominal || 0);
+                        const nominal = nominalRaw.toLocaleString('id-ID');
+                        const klikStruk = isLunas ? `onclick="bukaStrukDigital('${namaIuran.replace(/'/g, "\\'")}', '${periode.replace(/'/g, "\\'")}', ${nominalRaw})"` : '';
 
                         return `
-                            <div class="p-1.5 px-2 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-[9.5px]">
+                            <div ${klikStruk} class="p-1.5 px-2 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-[9.5px] ${isLunas ? 'cursor-pointer hover:bg-emerald-50/70 active:scale-[0.99] transition-all' : ''}">
                                 <div class="flex items-center space-x-1.5 min-w-0">
                                     <span class="font-black text-emerald-600 uppercase shrink-0 truncate max-w-[100px]">${namaIuran}</span>
                                     <span class="text-slate-400 font-medium truncate">• ${periode}</span>
@@ -391,7 +495,7 @@
                             <div class="w-10 h-10 icon-3d-emerald rounded-xl flex items-center justify-center mb-1.5">
                                 <i class="fa-solid fa-hand-holding-dollar text-base drop-shadow-md"></i>
                             </div>
-                            <span class="text-[10px] font-semibold text-slate-700 text-center leading-tight">Status/Bayar</span>
+                            <span class="text-[10px] font-semibold text-slate-700 text-center leading-tight">Kartu Iuran</span>
                         </button>
                         <button onclick="switchTab('bantuan')" class="bg-white p-3 rounded-2xl flex flex-col items-center justify-center shadow-sm border border-slate-100/50 hover:bg-slate-50 transition-colors">
                             <div class="w-10 h-10 icon-3d-amber rounded-xl flex items-center justify-center mb-1.5">
@@ -464,7 +568,7 @@
                                     <i class="fa-solid fa-receipt text-emerald-600 text-[10px]"></i>
                                     <span class="text-[10px] font-extrabold text-slate-800 uppercase tracking-wide">Riwayat Transaksi</span>
                                 </div>
-                                <span class="text-[8px] text-slate-400 font-semibold">Geser <i class="fa-solid fa-arrow-down text-[7px]"></i></span>
+                                <span class="text-[8px] text-emerald-600 font-semibold">Klik LUNAS = Struk</span>
                             </div>
 
                             <div class="max-h-[110px] overflow-y-auto space-y-1 pr-0.5 no-scrollbar">
@@ -484,7 +588,7 @@
             } 
 
             // ====================================================================
-            // [SEKAT TAB RIWAYAT] HALAMAN RIWAYAT 1 LAYAR PENUH (KEMBALI KE SEMULA)
+            // [SEKAT TAB RIWAYAT] HALAMAN RIWAYAT 1 LAYAR PENUH
             // ====================================================================
             else if (tabName === 'riwayat') {
                 renderHalamanRiwayat(filterRiwayatAktif);
@@ -1168,13 +1272,14 @@
                         ? 'bg-emerald-100 text-emerald-700 border-emerald-200' 
                         : 'bg-rose-100 text-rose-700 border-rose-200';
                     const labelStatus = row.isLunas ? 'LUNAS' : 'PENDING';
+                    const klikStruk = row.isLunas ? `onclick="bukaStrukDigital('${row.judul.replace(/'/g, "\\'")}', '${row.periode.replace(/'/g, "\\'")}', ${row.nominal})"` : '';
                     
                     const keteranganStatus = row.isLunas
-                        ? `<i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i><span class="text-emerald-600 font-semibold">Pembayaran terverifikasi</span>`
+                        ? `<i class="fa-solid fa-receipt text-emerald-500 mr-1"></i><span class="text-emerald-600 font-semibold">Ketuk untuk lihat struk</span>`
                         : `<i class="fa-regular fa-clock text-rose-400 mr-1"></i><span class="text-rose-500 font-medium">Menunggu pembayaran</span>`;
 
                     return `
-                        <div class="bg-white rounded-xl p-2.5 border border-slate-100 shadow-2xs flex items-center space-x-2.5 transition-all">
+                        <div ${klikStruk} class="bg-white rounded-xl p-2.5 border border-slate-100 shadow-2xs flex items-center space-x-2.5 transition-all ${row.isLunas ? 'cursor-pointer hover:border-emerald-200 hover:bg-emerald-50/30 active:scale-[0.99]' : ''}">
                             <div class="w-8 h-8 rounded-lg ${iconClass} flex items-center justify-center shrink-0">
                                 <i class="fa-solid ${iconClass.split(' ')[0]} text-xs"></i>
                             </div>
@@ -1262,7 +1367,7 @@
                     const statusLunas = (item.status || '').toLowerCase() === 'lunas';
 
                     const cardBg = statusLunas 
-                        ? "bg-emerald-50/80 border-emerald-200/80 text-emerald-950" 
+                        ? "bg-emerald-50/80 border-emerald-200/80 text-emerald-950 cursor-pointer hover:border-emerald-400 active:scale-[0.98]" 
                         : "bg-rose-50/80 border-rose-200/80 text-rose-950";
                     
                     const iconBg = statusLunas ? "bg-emerald-500 text-white" : "bg-rose-500 text-white";
@@ -1270,9 +1375,11 @@
                     const iconStatus = statusLunas ? "fa-circle-check" : "fa-clock";
                     const teksStatus = statusLunas ? "LUNAS" : "BELUM";
                     const bulanFormat = item.periodeBulan || item.bulan || activeUserData.bulanIni;
+                    const nominalRaw = Number(item.nominal || 0);
+                    const klikStruk = statusLunas ? `onclick="bukaStrukDigital('Iuran Wifi', '${bulanFormat.replace(/'/g, "\\'")}', ${nominalRaw})"` : '';
 
                     return `
-                        <div class="${cardBg} rounded-2xl p-2.5 border flex flex-col justify-between space-y-1.5 transition-all shadow-2xs">
+                        <div ${klikStruk} class="${cardBg} rounded-2xl p-2.5 border flex flex-col justify-between space-y-1.5 transition-all shadow-2xs">
                             <div class="flex items-center justify-between space-x-1">
                                 <div class="flex items-center space-x-1.5 min-w-0">
                                     <div class="w-6 h-6 ${iconBg} rounded-lg flex items-center justify-center shrink-0 shadow-2xs">
@@ -1287,8 +1394,8 @@
                             </div>
 
                             <div class="flex items-baseline justify-between pt-1 border-t border-black/5">
-                                <p class="text-[9.5px] opacity-75 font-medium truncate max-w-[50%]">Iuran wifi</p>
-                                <p class="text-[11px] font-black shrink-0">Rp ${Number(item.nominal || 0).toLocaleString('id-ID')}</p>
+                                <p class="text-[9.5px] opacity-75 font-medium truncate max-w-[50%]">${statusLunas ? '<i class="fa-solid fa-receipt mr-0.5"></i>Struk' : 'Iuran wifi'}</p>
+                                <p class="text-[11px] font-black shrink-0">Rp ${nominalRaw.toLocaleString('id-ID')}</p>
                             </div>
                         </div>
                     `;
@@ -1308,7 +1415,7 @@
                         const statusLunas = (item.statusIuran || item.status || '').toLowerCase() === 'lunas';
                         
                         const cardBg = statusLunas 
-                            ? "bg-emerald-50/80 border-emerald-200/80 text-emerald-950" 
+                            ? "bg-emerald-50/80 border-emerald-200/80 text-emerald-950 cursor-pointer hover:border-emerald-400 active:scale-[0.98]" 
                             : "bg-rose-50/80 border-rose-200/80 text-rose-950";
                         
                         const iconBg = statusLunas ? "bg-emerald-500 text-white" : "bg-rose-500 text-white";
@@ -1316,9 +1423,12 @@
                         const iconStatus = statusLunas ? "fa-circle-check" : "fa-clock";
                         const teksStatus = statusLunas ? "LUNAS" : "BELUM";
                         const bulanFormat = item.periodeBulan || item.bulan || activeUserData.bulanIni;
+                        const jenisTeks = item.jenisIuran || 'Iuran kampung';
+                        const nominalRaw = Number(item.nominal || 0);
+                        const klikStruk = statusLunas ? `onclick="bukaStrukDigital('${jenisTeks.replace(/'/g, "\\'")}', '${bulanFormat.replace(/'/g, "\\'")}', ${nominalRaw})"` : '';
 
                         return `
-                            <div class="${cardBg} rounded-2xl p-2.5 border flex flex-col justify-between space-y-1.5 transition-all shadow-2xs">
+                            <div ${klikStruk} class="${cardBg} rounded-2xl p-2.5 border flex flex-col justify-between space-y-1.5 transition-all shadow-2xs">
                                 <div class="flex items-center justify-between space-x-1">
                                     <div class="flex items-center space-x-1.5 min-w-0">
                                         <div class="w-6 h-6 ${iconBg} rounded-lg flex items-center justify-center shrink-0 shadow-2xs">
@@ -1333,8 +1443,8 @@
                                 </div>
 
                                 <div class="flex items-baseline justify-between pt-1 border-t border-black/5">
-                                    <p class="text-[9.5px] opacity-75 font-medium truncate max-w-[50%]">${item.jenisIuran || 'Iuran kampung'}</p>
-                                    <p class="text-[11px] font-black shrink-0">Rp ${Number(item.nominal || 0).toLocaleString('id-ID')}</p>
+                                    <p class="text-[9.5px] opacity-75 font-medium truncate max-w-[50%]">${statusLunas ? '<i class="fa-solid fa-receipt mr-0.5"></i>Struk' : jenisTeks}</p>
+                                    <p class="text-[11px] font-black shrink-0">Rp ${nominalRaw.toLocaleString('id-ID')}</p>
                                 </div>
                             </div>
                         `;
@@ -1350,7 +1460,7 @@
                             <div class="w-1.5 h-4 ${warnaGaris} rounded-full"></div>
                             <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">${judulHeader}</h2>
                         </div>
-                        <span class="text-[10px] text-slate-400 font-semibold">${activeUserData.bulanIni}</span>
+                        <span class="text-[10px] text-emerald-600 font-semibold">Klik LUNAS = Struk</span>
                     </div>
 
                     <!-- 2 TAB SWITCHER: KIRI (IURAN WIFI) | KANAN (IURAN KAMPUNG) -->
