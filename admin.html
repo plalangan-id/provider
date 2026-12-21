@@ -325,13 +325,13 @@
 
                 <!-- 3 ICON KECIL BERDAMPINGAN: DOWNLOAD, BAGIKAN, TUTUP -->
                 <div id="aksi-struk-btn" class="flex items-center justify-end space-x-2 pt-1">
-                    <button onclick="downloadStrukDigital()" title="Download Struk" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
+                    <button type="button" onclick="downloadStrukDigital()" title="Download Struk" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
                         <i class="fa-solid fa-download text-xs"></i>
                     </button>
-                    <button onclick="bagikanStrukDigital()" title="Bagikan Struk" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
+                    <button type="button" onclick="bagikanStrukDigital()" title="Bagikan Struk" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
                         <i class="fa-solid fa-share-nodes text-xs"></i>
                     </button>
-                    <button onclick="tutupStrukDigital()" title="Tutup Struk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white flex items-center justify-center active:scale-90 transition-all border border-slate-200">
+                    <button type="button" onclick="tutupStrukDigital()" title="Tutup Struk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white flex items-center justify-center active:scale-90 transition-all border border-slate-200">
                         <i class="fa-solid fa-xmark text-sm"></i>
                     </button>
                 </div>
@@ -1153,9 +1153,16 @@
         }
 
         function downloadStrukDigital() {
+            if (typeof html2canvas === 'undefined') {
+                alert('Library html2canvas belum termuat. Cek koneksi internet lalu refresh halaman.');
+                return;
+            }
             const areaStruk = document.getElementById('area-struk-digital');
             const tombolAksi = document.getElementById('aksi-struk-btn');
-            if (!areaStruk) return;
+            if (!areaStruk) {
+                alert('Elemen struk tidak ditemukan.');
+                return;
+            }
 
             if (tombolAksi) tombolAksi.style.display = 'none';
 
@@ -1163,32 +1170,37 @@
                 scale: 2,
                 backgroundColor: '#ffffff',
                 useCORS: true,
-                allowTaint: true
+                allowTaint: false
             }).then(canvas => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
 
                 const noRef = (document.getElementById('struk-no-ref')?.textContent || Date.now()).trim();
                 const namaFile = `struk-plalangan-${noRef}.png`;
 
-                canvas.toBlob((blob) => {
-                    if (!blob) return;
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = namaFile;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-
-                    setTimeout(() => URL.revokeObjectURL(url), 1000);
-                }, 'image/png');
-            }).catch(() => {
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = namaFile;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }).catch(err => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
-                alert('Gagal mengunduh gambar struk.');
+                alert('Gagal mengunduh gambar struk: ' + (err.message || err));
             });
         }
 
         function bagikanStrukDigital() {
+            const noRef = (document.getElementById('struk-no-ref')?.textContent || Date.now()).trim();
+            const nama = (document.getElementById('struk-nama')?.textContent || '').trim();
+            const nominal = (document.getElementById('struk-nominal')?.textContent || '').trim();
+            const namaFile = `struk-plalangan-${noRef}.png`;
+            const pesanTeks = `Bukti Pembayaran PLALANGAN.NET\nNama: ${nama}\nTotal: ${nominal}\nRef: ${noRef}`;
+
+            if (typeof html2canvas === 'undefined') {
+                window.open(`https://wa.me/?text=${encodeURIComponent(pesanTeks)}`, '_blank');
+                return;
+            }
+
             const areaStruk = document.getElementById('area-struk-digital');
             const tombolAksi = document.getElementById('aksi-struk-btn');
             if (!areaStruk) return;
@@ -1199,38 +1211,41 @@
                 scale: 2,
                 backgroundColor: '#ffffff',
                 useCORS: true,
-                allowTaint: true
+                allowTaint: false
             }).then(canvas => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
 
-                const noRef = (document.getElementById('struk-no-ref')?.textContent || Date.now()).trim();
-                const nama = (document.getElementById('struk-nama')?.textContent || '').trim();
-                const nominal = (document.getElementById('struk-nominal')?.textContent || '').trim();
-                const namaFile = `struk-plalangan-${noRef}.png`;
-
                 canvas.toBlob(async (blob) => {
-                    if (!blob) return;
+                    if (blob && navigator.canShare) {
+                        const file = new File([blob], namaFile, { type: 'image/png' });
+                        if (navigator.canShare({ files: [file] })) {
+                            try {
+                                await navigator.share({
+                                    files: [file],
+                                    title: `Struk ${noRef}`,
+                                    text: pesanTeks
+                                });
+                                return;
+                            } catch (err) {
+                                if (err.name === 'AbortError') return;
+                            }
+                        }
+                    }
 
-                    const file = new File([blob], namaFile, { type: 'image/png' });
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    // Fallback: Share teks saja atau buka WhatsApp langsung
+                    if (navigator.share) {
                         try {
-                            await navigator.share({
-                                files: [file],
-                                title: `Struk ${noRef}`,
-                                text: `Bukti Pembayaran PLALANGAN.NET\nNama: ${nama}\nTotal: ${nominal}\nRef: ${noRef}`
-                            });
+                            await navigator.share({ title: `Struk ${noRef}`, text: pesanTeks });
                             return;
                         } catch (err) {
                             if (err.name === 'AbortError') return;
                         }
                     }
-
-                    // Fallback jika browser PC tidak mendukung Share gambar langsung
-                    alert('Browser ini belum mendukung berbagi gambar langsung. Gunakan tombol Download lalu kirim manual.');
+                    window.open(`https://wa.me/?text=${encodeURIComponent(pesanTeks)}`, '_blank');
                 }, 'image/png');
-            }).catch(() => {
+            }).catch(err => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
-                alert('Gagal menyiapkan gambar untuk dibagikan.');
+                alert('Gagal menyiapkan gambar: ' + (err.message || err));
             });
         }
 
