@@ -170,87 +170,90 @@
        [SEKAT MODAL STRUK DIGITAL / INVOICE RESMI]
        ======================================================================== -->
     <div id="modal-struk-digital" onclick="if(event.target === this) tutupStrukDigital()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] hidden flex items-center justify-center p-5">
-        <div id="area-struk-digital" class="bg-white w-full max-w-[340px] rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
-            <!-- HEADER STRUK -->
-            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-5 pt-6 pb-5 text-center text-white relative overflow-hidden">
-                <div class="absolute -right-6 -top-6 w-20 h-20 bg-emerald-500/15 rounded-full"></div>
-                <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl mx-auto mb-2.5 shadow-lg shadow-emerald-500/30 p-2.5">
-                    <svg class="w-full h-full text-white block" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                </div>
-                <h3 class="text-base font-extrabold tracking-tight leading-tight">
-                    <span class="text-amber-400">PLALANGAN</span><span class="text-blue-400">.NET</span>
+        <div id="area-struk-digital" class="bg-white w-full max-w-[330px] rounded-xl border border-slate-300 shadow-lg p-5 text-slate-800">
+            <!-- HEADER STRUK PUTIH BERSIH -->
+            <div class="text-center pb-3 border-b-2 border-dashed border-slate-300">
+                <h3 class="text-lg font-extrabold tracking-tight leading-none">
+                    <span class="text-amber-500">PLALANGAN</span><span class="text-blue-600">.NET</span>
                 </h3>
-                <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase mt-1">Bukti Pembayaran Sah</p>
-            </div>
-
-            <!-- ISI RINCIAN STRUK -->
-            <div class="p-5 space-y-3 text-xs bg-white">
-                <!-- BADGE STEMPEL LUNAS (Tanpa margin negatif) -->
-                <div class="text-center pb-0.5">
-                    <span class="inline-block bg-emerald-100 text-emerald-700 border border-emerald-200 font-black text-[10px] px-4 py-1.5 rounded-full tracking-widest uppercase leading-none">
-                        ✔ PEMBAYARAN LUNAS
-                    </span>
-                </div>
-
-                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-2.5">
-                    <div class="flex justify-between items-center text-[10.5px]">
-                        <span class="text-slate-400 font-medium">No. Referensi</span>
-                        <span id="struk-no-ref" class="font-mono font-bold text-slate-700">-</span>
-                    </div>
-                    <div class="flex justify-between items-center text-[10.5px]">
-                        <span class="text-slate-400 font-medium">Nama Pelanggan</span>
-                        <span id="struk-nama" class="font-bold text-slate-800">-</span>
-                    </div>
-                    <div class="flex justify-between items-center text-[10.5px]">
-                        <span class="text-slate-400 font-medium">ID Pelanggan</span>
-                        <span id="struk-id" class="font-mono font-semibold text-slate-600">-</span>
-                    </div>
-
-                    <div class="border-t border-dashed border-slate-200 my-1"></div>
-
-                    <div class="flex justify-between items-center text-[10.5px]">
-                        <span class="text-slate-400 font-medium">Jenis Layanan</span>
-                        <span id="struk-jenis" class="font-extrabold text-blue-600 uppercase">-</span>
-                    </div>
-                    <div class="flex justify-between items-center text-[10.5px]">
-                        <span class="text-slate-400 font-medium">Periode Tagihan</span>
-                        <span id="struk-periode" class="font-bold text-slate-800 uppercase">-</span>
-                    </div>
-                    <div class="flex justify-between items-center text-[10.5px]">
-                        <span class="text-slate-400 font-medium">Tanggal Bayar</span>
-                        <span id="struk-tanggal" class="font-bold text-slate-700">-</span>
-                    </div>
-                    <div class="flex justify-between items-center text-[10.5px]">
-                        <span class="text-slate-400 font-medium">Status</span>
-                        <span class="font-black text-emerald-600">LUNAS / TERVERIFIKASI</span>
-                    </div>
-                </div>
-
-                <!-- TOTAL BAYAR (Pakai table agar presisi di tengah vertikal) -->
-                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
-                    <table class="w-full border-collapse">
+                <p class="text-[9.5px] text-slate-500 font-medium tracking-widest uppercase mt-1.5">
+                    Bukti Pembayaran Resmi
+                </p>
+                <!--<div class="mt-2.5">
+                    <table class="mx-auto border-collapse">
                         <tr>
-                            <td class="text-[11px] font-bold text-emerald-900 align-middle text-left">Total Dibayar</td>
-                            <td id="struk-nominal" class="text-base font-black text-emerald-700 align-middle text-right leading-none">Rp 0</td>
+                            <td class="border border-emerald-600 bg-emerald-50 text-emerald-700 font-black text-[10px] px-4 py-1.5 rounded tracking-widest uppercase text-center align-middle">
+                                LUNAS
+                            </td>
                         </tr>
                     </table>
-                </div>
+                </div>-->
 
-                <p class="text-[9.5px] text-center text-slate-400 leading-relaxed pt-0.5">
-                    Simpan atau download struk ini sebagai bukti pembayaran resmi layanan PLALANGAN.NET.
+            <!-- ISI RINCIAN (100% TABLE AGAR ANTI-GESER DI HTML2CANVAS) -->
+            <div class="py-3 border-b border-dashed border-slate-300">
+                <table class="w-full border-collapse text-[11px]">
+                    <tr>
+                        <td class="py-1 text-slate-500 text-left align-top">No. Referensi</td>
+                        <td id="struk-no-ref" class="py-1 font-mono font-bold text-slate-800 text-right align-top">-</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 text-slate-500 text-left align-top">Nama</td>
+                        <td id="struk-nama" class="py-1 font-bold text-slate-900 text-right align-top">-</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 text-slate-500 text-left align-top">ID Pelanggan</td>
+                        <td id="struk-id" class="py-1 font-mono font-semibold text-slate-700 text-right align-top">-</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="py-3 border-b border-dashed border-slate-300">
+                <table class="w-full border-collapse text-[11px]">
+                    <tr>
+                        <td class="py-1 text-slate-500 text-left align-top">Layanan</td>
+                        <td id="struk-jenis" class="py-1 font-bold text-blue-600 uppercase text-right align-top">-</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 text-slate-500 text-left align-top">Periode</td>
+                        <td id="struk-periode" class="py-1 font-bold text-slate-800 uppercase text-right align-top">-</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 text-slate-500 text-left align-top">Tanggal Bayar</td>
+                        <td id="struk-tanggal" class="py-1 font-semibold text-slate-700 text-right align-top">-</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 text-slate-500 text-left align-top">Status</td>
+                        <td class="py-1 font-bold text-emerald-600 text-right align-top">LUNAS / TERVERIFIKASI</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- TOTAL BAYAR -->
+            <div class="py-3 border-b-2 border-dashed border-slate-300">
+                <table class="w-full border-collapse">
+                    <tr>
+                        <td class="text-xs font-extrabold text-slate-800 uppercase align-middle text-left">Total Dibayar</td>
+                        <td id="struk-nominal" class="text-base font-black text-emerald-700 align-middle text-right leading-none">Rp 0</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- FOOTER CATATAN -->
+            <div class="pt-3 text-center">
+                <p class="text-[9.5px] text-slate-500 leading-relaxed">
+                    Terima kasih atas pembayarannya.<br>
+                    Simpan struk ini sebagai bukti pembayaran yang sah.
                 </p>
+            </div>
 
-                <!-- 2 ICON KECIL BERDAMPINGAN DI BAWAH SEBELAH KANAN -->
-                <div id="aksi-struk-btn" class="flex items-center justify-end space-x-2 pt-1">
-                    <button type="button" onclick="downloadStrukDigital()" title="Download Struk" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
-                        <i class="fa-solid fa-download text-xs"></i>
-                    </button>
-                    <button type="button" onclick="tutupStrukDigital()" title="Tutup Struk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white flex items-center justify-center active:scale-90 transition-all border border-slate-200">
-                        <i class="fa-solid fa-xmark text-sm"></i>
-                    </button>
-                </div>
+            <!-- TOMBOL AKSI (OTOMATIS DISEMBUNYIKAN SAAT DOWNLOAD) -->
+            <div id="aksi-struk-btn" class="flex items-center justify-end space-x-2 pt-3">
+                <button type="button" onclick="downloadStrukDigital()" title="Download Struk" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
+                    <i class="fa-solid fa-download text-xs"></i>
+                </button>
+                <button type="button" onclick="tutupStrukDigital()" title="Tutup Struk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white flex items-center justify-center active:scale-90 transition-all border border-slate-200">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
             </div>
         </div>
 
