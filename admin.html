@@ -58,6 +58,27 @@
             background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
             box-shadow: 0 10px 15px -3px rgba(6, 182, 212, 0.4);
         }
+
+        /* === EFEK ALTERNATING SLIDE-IN (KIRI-KANAN SEPERTI PUZZLE) === */
+        .puzzle-card {
+            opacity: 0;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease-out;
+            will-change: transform, opacity;
+        }
+        .puzzle-card.from-left {
+            transform: translateX(-45px) scale(0.96);
+        }
+        .puzzle-card.from-right {
+            transform: translateX(45px) scale(0.96);
+        }
+        .puzzle-card.show {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+        .stack-3d-card:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 14px 24px -6px rgba(37, 99, 235, 0.14);
+        }
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen flex justify-center items-start text-slate-800 select-none">
@@ -228,7 +249,7 @@
 
     <!-- LOGIKA JAVASCRIPT ADMIN -->
     <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbyTKRSyLBOAYRidGJlbgcgV_BA1BWohxw_0RCT-lo3VDWnlBNfZopdevqps_kvaLlhw/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbzfVhCwCYmkbplEYuDl_xIW1ENDuKZa6yDvZl3iNd7UZOHG8pYemI61F5YkSbG4mKHD/exec";
         const PIN_ADMIN_RAHASIA = "25121987";
 
         let selectedJenisTrans = "MASUK";
@@ -330,7 +351,7 @@
                     </div>`;
             } else {
                 listAntreanHTML = dataPending.map(item => `
-                    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100/80 flex justify-between items-center space-x-3">
+                    <div class="puzzle-card bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100/80 flex justify-between items-center space-x-3">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center space-x-2">
                                 <h4 class="text-xs font-bold text-slate-800 uppercase truncate">${item.nama}</h4>
@@ -340,7 +361,7 @@
                             <div class="text-sm font-black text-red-500 mt-0.5">Rp ${(item.totalBayar || 0).toLocaleString('id-ID')}</div>
                         </div>
                         <button type="button" 
-                                onclick="eksekusiBayarAdmin('${item.idUser}', '${item.nama}', this)" 
+                                onclick="eksekusiBayarAdmin('${item.idUser}', '${(item.nama || '').replace(/'/g, "\\'")}', this, ${item.totalBayar || 0})" 
                                 class="bg-blue-600 active:bg-blue-800 text-white rounded-xl py-2.5 px-4 text-[11px] font-bold flex items-center space-x-1 shadow-md shadow-blue-100 shrink-0 transition-transform active:scale-95 cursor-pointer select-none">
                             <i class="fa-solid fa-check text-[10px]"></i>
                             <span>Bayar</span>
@@ -539,6 +560,7 @@
 
             if (tabName === 'home') {
                 mainContent.innerHTML = renderHomeTab();
+                aktifkanEfekPuzzle(document.getElementById('antrean-admin-wrapper'));
             } 
             else if (tabName === 'pesanan') {
                 renderTabPesanan();
@@ -553,9 +575,9 @@
                             </div>
                             <span class="text-[9px] text-slate-400 font-semibold">*Klik nama untuk input voucher</span>
                         </div>
-                        <div class="bg-white rounded-3xl p-3 shadow-sm border border-slate-100/80 max-h-[650px] overflow-y-auto pr-1 custom-scrollbar divide-y divide-slate-100">
+                        <div id="list-member-puzzle" class="space-y-2.5 max-h-[calc(100vh-210px)] overflow-y-auto px-1 custom-scrollbar pb-10">
                             ${dbAdminState.listPelanggan.map(p => `
-                                <div class="py-3 px-3 flex justify-between items-center text-xs hover:bg-slate-50/60 rounded-2xl transition-colors">
+                                <div class="puzzle-card bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100/80 flex justify-between items-center text-xs hover:bg-slate-50/60 transition-colors">
                                     <div onclick="bukaModalVoucher('${p.idUser}', '${p.nama}')" class="min-w-0 flex-1 pr-2 cursor-pointer">
                                         <div class="flex items-center space-x-2">
                                             <p class="font-bold text-slate-800 uppercase truncate">${p.nama}</p>
@@ -569,7 +591,8 @@
                         </div>
                     </div>
                 `;
-            } 
+                aktifkanEfekPuzzle(document.getElementById('list-member-puzzle'));
+            }
             // ====================================================================
             // [TAB TABUNGAN ADMIN] PILIH BULAN RIWAYAT TRANSAKSI (DYNAMIC FILTER)
             // ====================================================================
@@ -776,7 +799,7 @@
                             </div>
                             ${(item.statusIuran || '').toLowerCase() === 'lunas' 
                                 ? `<span class="text-[10px] font-black text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl shrink-0">LUNAS</span>`
-                                : `<button onclick="prosesKonfirmasiIuranAdmin('${item.idUser}', '${item.jenisIuran||'Iuran'}', this)" class="bg-blue-600 active:bg-blue-800 text-white text-[11px] px-3.5 py-1.5 rounded-xl font-bold shadow-sm shrink-0">Bayar</button>`
+                                : `<button onclick="prosesKonfirmasiIuranAdmin('${item.idUser}', '${(item.jenisIuran||'Iuran').replace(/'/g, "\\'")}', this, '${(item.nama || '').replace(/'/g, "\\'")}', ${item.nominal || 0})" class="bg-blue-600 active:bg-blue-800 text-white text-[11px] px-3.5 py-1.5 rounded-xl font-bold shadow-sm shrink-0">Bayar</button>`
                             }
                         </div>
                     `).join('');
@@ -852,7 +875,7 @@
                 });
         }
 
-        function eksekusiBayarAdmin(idUser, nama, btnElem) {
+        function eksekusiBayarAdmin(idUser, nama, btnElem, nominal = 0) {
             if (!btnElem) return;
             btnElem.disabled = true;
             btnElem.innerHTML = `<span>Proses...</span>`;
@@ -861,23 +884,75 @@
                 .then(res => res.json())
                 .then(res => {
                     if (res.success) {
-                        alert(`Pembayaran atas nama ${nama} LUNAS!`);
+                        const phone = String(idUser || '').replace(/[^0-9]/g, '');
+                        const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+                        const bln = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+                        const teksStruk =
+`*STRUK PEMBAYARAN - PLALANGAN.NET*
+Status: *LUNAS / TERVERIFIKASI*
+------------------------
+Nama: ${nama}
+ID Member: ${idUser}
+Layanan: Iuran Wifi
+Periode: ${bln}
+Tanggal Bayar: ${tgl}
+${nominal > 0 ? `Nominal: Rp ${Number(nominal).toLocaleString('id-ID')}\n` : ''}------------------------
+-Info Lengkap Buka app - Terima kasih!-`;
+
                         muatDataOtomatisAdmin();
+                        if (phone && confirm(`Pembayaran atas nama ${nama} LUNAS!\n\nKirim struk ke WhatsApp sekarang?`)) {
+                            window.location.href = `https://wa.me/${phone}?text=${encodeURIComponent(teksStruk)}`;
+                        }
                     } else {
-                        alert("Gagal: " + res.message);
+                        alert("Gagal: " + (res.message || 'Terjadi kesalahan'));
+                        btnElem.disabled = false;
+                        btnElem.innerHTML = `<i class="fa-solid fa-check text-[10px]"></i><span>Bayar</span>`;
                     }
+                })
+                .catch(err => {
+                    alert("Koneksi ke server gagal. Coba lagi.");
+                    btnElem.disabled = false;
+                    btnElem.innerHTML = `<i class="fa-solid fa-check text-[10px]"></i><span>Bayar</span>`;
                 });
         }
 
-        function prosesKonfirmasiIuranAdmin(idUser, jenis, btn) {
+        function prosesKonfirmasiIuranAdmin(idUser, jenis, btn, nama = '', nominal = 0) {
+            if (!btn) return;
             btn.disabled = true;
-            fetch(`${API_URL}?action=KONFIRMASI_IURAN_LUNAS&id=${idUser}&jenis=${encodeURIComponent(jenis)}`)
+            btn.innerText = "Proses...";
+
+            fetch(`${API_URL}?action=KONFIRMASI_IURAN_LUNAS&id=${encodeURIComponent(idUser)}&jenis=${encodeURIComponent(jenis)}`)
                 .then(res => res.json())
                 .then(res => {
-                    if(res.success) {
-                        alert(`Pelunasan ${jenis} LUNAS!`);
+                    if (res.success) {
+                        const phone = String(idUser || '').replace(/[^0-9]/g, '');
+                        const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+                        const bln = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+                        const teksStruk =
+`*BUKTI PEMBAYARAN SAH - PLALANGAN.NET*
+Status: *LUNAS / TERVERIFIKASI*
+------------------------
+${nama ? `Nama: ${nama}\n` : ''}ID Member: ${idUser}
+Layanan: ${jenis}
+Periode: ${bln}
+Tanggal Bayar: ${tgl}
+${nominal > 0 ? `Nominal: Rp ${Number(nominal).toLocaleString('id-ID')}\n` : ''}------------------------
+Terima kasih atas pembayarannya!`;
+
                         muatDataOtomatisAdmin();
+                        if (phone && confirm(`Pelunasan ${jenis} LUNAS!\n\nKirim struk ke WhatsApp sekarang?`)) {
+                            window.location.href = `https://wa.me/${phone}?text=${encodeURIComponent(teksStruk)}`;
+                        }
+                    } else {
+                        alert("Gagal: " + (res.message || 'Terjadi kesalahan'));
+                        btn.disabled = false;
+                        btn.innerText = "Bayar";
                     }
+                })
+                .catch(err => {
+                    alert("Koneksi ke server gagal. Coba lagi.");
+                    btn.disabled = false;
+                    btn.innerText = "Bayar";
                 });
         }
 
@@ -978,6 +1053,28 @@
         function gantiBulanRiwayat(bulanVal) {
             window.selectedBulanFilter = bulanVal;
             switchTabAdmin('tabungan');
+        }
+
+        function aktifkanEfekPuzzle(container) {
+            if (!container) return;
+            const cards = container.querySelectorAll('.puzzle-card');
+            if (!cards.length) return;
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('show');
+                    }
+                });
+            }, {
+                root: container,
+                threshold: 0.08
+            });
+
+            cards.forEach((card, idx) => {
+                card.classList.add(idx % 2 === 0 ? 'from-left' : 'from-right');
+                observer.observe(card);
+            });
         }
 
         function logoutApp() {
