@@ -331,44 +331,20 @@
                 scale: 2,
                 backgroundColor: '#ffffff',
                 useCORS: true,
-                allowTaint: true
+                allowTaint: false
             }).then(canvas => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
 
                 const noRef = (document.getElementById('struk-no-ref')?.textContent || Date.now()).trim();
                 const namaFile = `struk-plalangan-${noRef}.png`;
 
-                canvas.toBlob(async (blob) => {
-                    if (!blob) {
-                        window.print();
-                        return;
-                    }
-
-                    // 1. Coba menu Share / Simpan bawaan Android
-                    const file = new File([blob], namaFile, { type: 'image/png' });
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        try {
-                            await navigator.share({
-                                files: [file],
-                                title: 'Struk PLALANGAN.NET'
-                            });
-                            return;
-                        } catch (err) {
-                            if (err.name === 'AbortError') return;
-                        }
-                    }
-
-                    // 2. Fallback download biasa via Blob URL (PC & browser Android)
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = namaFile;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-
-                    setTimeout(() => URL.revokeObjectURL(url), 1000);
-                }, 'image/png');
+                // Langsung unduh file PNG seketika tanpa membuka menu berbagi
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = namaFile;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
             }).catch(() => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
                 alert('Gagal menyimpan gambar. Silakan screenshot layar struk ini.');
