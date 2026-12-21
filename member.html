@@ -170,17 +170,19 @@
        [SEKAT MODAL STRUK DIGITAL / INVOICE RESMI]
        ======================================================================== -->
     <div id="modal-struk-digital" onclick="if(event.target === this) tutupStrukDigital()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[100] hidden flex items-center justify-center p-5">
-        <div id="area-struk-digital" class="bg-white w-full max-w-[340px] rounded-3xl shadow-2xl overflow-hidden border border-slate-200 animate-[fadeIn_0.15s_ease-out]">
+        <div id="area-struk-digital" class="bg-white w-full max-w-[340px] rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
             <!-- HEADER STRUK -->
-            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-5 text-center text-white relative overflow-hidden">
+            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-5 pt-6 pb-5 text-center text-white relative overflow-hidden">
                 <div class="absolute -right-6 -top-6 w-20 h-20 bg-emerald-500/15 rounded-full"></div>
-                <div class="w-11 h-11 bg-emerald-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-2 shadow-lg shadow-emerald-500/30">
-                    <i class="fa-solid fa-circle-check text-xl"></i>
+                <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl mx-auto mb-2.5 shadow-lg shadow-emerald-500/30 relative">
+                    <svg class="w-7 h-7 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                    </svg>
                 </div>
-                <h3 class="text-base font-extrabold tracking-tight">
+                <h3 class="text-base font-extrabold tracking-tight leading-tight">
                     <span class="text-amber-400">PLALANGAN</span><span class="text-blue-400">.NET</span>
                 </h3>
-                <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase mt-0.5">Bukti Pembayaran Sah</p>
+                <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase mt-1">Bukti Pembayaran Sah</p>
             </div>
 
             <!-- ISI RINCIAN STRUK -->
