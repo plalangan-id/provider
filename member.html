@@ -174,8 +174,8 @@
             <!-- HEADER STRUK -->
             <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-5 pt-6 pb-5 text-center text-white relative overflow-hidden">
                 <div class="absolute -right-6 -top-6 w-20 h-20 bg-emerald-500/15 rounded-full"></div>
-                <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl mx-auto mb-2.5 shadow-lg shadow-emerald-500/30 relative">
-                    <svg class="w-7 h-7 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl mx-auto mb-2.5 shadow-lg shadow-emerald-500/30 p-2.5">
+                    <svg class="w-full h-full text-white block" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                     </svg>
                 </div>
@@ -186,10 +186,10 @@
             </div>
 
             <!-- ISI RINCIAN STRUK -->
-            <div class="p-5 space-y-3 text-xs relative">
-                <!-- BADGE STEMPEL LUNAS -->
-                <div class="flex justify-center -mt-8 mb-1">
-                    <span class="bg-emerald-100 text-emerald-700 border-2 border-white font-black text-[10px] px-3.5 py-1 rounded-full shadow-sm tracking-widest uppercase">
+            <div class="p-5 space-y-3 text-xs bg-white">
+                <!-- BADGE STEMPEL LUNAS (Tanpa margin negatif) -->
+                <div class="text-center pb-0.5">
+                    <span class="inline-block bg-emerald-100 text-emerald-700 border border-emerald-200 font-black text-[10px] px-4 py-1.5 rounded-full tracking-widest uppercase leading-none">
                         ✔ PEMBAYARAN LUNAS
                     </span>
                 </div>
@@ -228,10 +228,14 @@
                     </div>
                 </div>
 
-                <!-- TOTAL BAYAR -->
-                <div class="bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-3.5 flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-emerald-900">Total Dibayar</span>
-                    <span id="struk-nominal" class="text-base font-black text-emerald-700">Rp 0</span>
+                <!-- TOTAL BAYAR (Pakai table agar presisi di tengah vertikal) -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
+                    <table class="w-full border-collapse">
+                        <tr>
+                            <td class="text-[11px] font-bold text-emerald-900 align-middle text-left">Total Dibayar</td>
+                            <td id="struk-nominal" class="text-base font-black text-emerald-700 align-middle text-right leading-none">Rp 0</td>
+                        </tr>
+                    </table>
                 </div>
 
                 <p class="text-[9.5px] text-center text-slate-400 leading-relaxed pt-0.5">
@@ -240,16 +244,15 @@
 
                 <!-- 2 ICON KECIL BERDAMPINGAN DI BAWAH SEBELAH KANAN -->
                 <div id="aksi-struk-btn" class="flex items-center justify-end space-x-2 pt-1">
-                    <button onclick="downloadStrukDigital()" title="Download Struk" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
+                    <button type="button" onclick="downloadStrukDigital()" title="Download Struk" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
                         <i class="fa-solid fa-download text-xs"></i>
                     </button>
-                    <button onclick="tutupStrukDigital()" title="Tutup Struk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white flex items-center justify-center active:scale-90 transition-all border border-slate-200">
+                    <button type="button" onclick="tutupStrukDigital()" title="Tutup Struk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white flex items-center justify-center active:scale-90 transition-all border border-slate-200">
                         <i class="fa-solid fa-xmark text-sm"></i>
                     </button>
                 </div>
             </div>
         </div>
-    </div>
 
     <!-- ========================================================================
        [SEKAT LOGIKA JAVASCRIPT UTAMA]
