@@ -268,7 +268,7 @@
                 <h3 class="text-base font-extrabold tracking-tight">
                     <span class="text-amber-400">PLALANGAN</span><span class="text-blue-400">.NET</span>
                 </h3>
-                <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase mt-0.5">Struk Pembayaran</p>
+                <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase mt-0.5">Bukti Pembayaran Sah</p>
             </div>
 
             <!-- ISI RINCIAN STRUK -->
@@ -323,15 +323,16 @@
                     Simpan atau download struk ini sebagai bukti pembayaran resmi layanan PLALANGAN.NET.
                 </p>
 
+                <!-- 2 ICON KECIL BERDAMPINGAN DI BAWAH SEBELAH KANAN -->
                 <!-- 3 ICON KECIL BERDAMPINGAN: DOWNLOAD, BAGIKAN, TUTUP -->
                 <div id="aksi-struk-btn" class="flex items-center justify-end space-x-2 pt-1">
-                    <button type="button" onclick="downloadStrukDigital()" title="Download Struk" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
+                    <button onclick="downloadStrukDigital()" title="Download Struk" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
                         <i class="fa-solid fa-download text-xs"></i>
                     </button>
-                    <button type="button" onclick="bagikanStrukDigital()" title="Bagikan Struk" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
+                    <button onclick="bagikanStrukDigital()" title="Bagikan Struk" class="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
                         <i class="fa-solid fa-share-nodes text-xs"></i>
                     </button>
-                    <button type="button" onclick="tutupStrukDigital()" title="Tutup Struk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white flex items-center justify-center active:scale-90 transition-all border border-slate-200">
+                    <button onclick="tutupStrukDigital()" title="Tutup Struk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-500 text-slate-600 hover:text-white flex items-center justify-center active:scale-90 transition-all border border-slate-200">
                         <i class="fa-solid fa-xmark text-sm"></i>
                     </button>
                 </div>
@@ -1153,54 +1154,6 @@
         }
 
         function downloadStrukDigital() {
-            if (typeof html2canvas === 'undefined') {
-                alert('Library html2canvas belum termuat. Cek koneksi internet lalu refresh halaman.');
-                return;
-            }
-            const areaStruk = document.getElementById('area-struk-digital');
-            const tombolAksi = document.getElementById('aksi-struk-btn');
-            if (!areaStruk) {
-                alert('Elemen struk tidak ditemukan.');
-                return;
-            }
-
-            if (tombolAksi) tombolAksi.style.display = 'none';
-
-            html2canvas(areaStruk, {
-                scale: 2,
-                backgroundColor: '#ffffff',
-                useCORS: true,
-                allowTaint: false
-            }).then(canvas => {
-                if (tombolAksi) tombolAksi.style.display = 'flex';
-
-                const noRef = (document.getElementById('struk-no-ref')?.textContent || Date.now()).trim();
-                const namaFile = `struk-plalangan-${noRef}.png`;
-
-                const link = document.createElement('a');
-                link.href = canvas.toDataURL('image/png');
-                link.download = namaFile;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }).catch(err => {
-                if (tombolAksi) tombolAksi.style.display = 'flex';
-                alert('Gagal mengunduh gambar struk: ' + (err.message || err));
-            });
-        }
-
-        function bagikanStrukDigital() {
-            const noRef = (document.getElementById('struk-no-ref')?.textContent || Date.now()).trim();
-            const nama = (document.getElementById('struk-nama')?.textContent || '').trim();
-            const nominal = (document.getElementById('struk-nominal')?.textContent || '').trim();
-            const namaFile = `struk-plalangan-${noRef}.png`;
-            const pesanTeks = `Bukti Pembayaran PLALANGAN.NET\nNama: ${nama}\nTotal: ${nominal}\nRef: ${noRef}`;
-
-            if (typeof html2canvas === 'undefined') {
-                window.open(`https://wa.me/?text=${encodeURIComponent(pesanTeks)}`, '_blank');
-                return;
-            }
-
             const areaStruk = document.getElementById('area-struk-digital');
             const tombolAksi = document.getElementById('aksi-struk-btn');
             if (!areaStruk) return;
@@ -1211,41 +1164,74 @@
                 scale: 2,
                 backgroundColor: '#ffffff',
                 useCORS: true,
-                allowTaint: false
+                allowTaint: true
             }).then(canvas => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
 
-                canvas.toBlob(async (blob) => {
-                    if (blob && navigator.canShare) {
-                        const file = new File([blob], namaFile, { type: 'image/png' });
-                        if (navigator.canShare({ files: [file] })) {
-                            try {
-                                await navigator.share({
-                                    files: [file],
-                                    title: `Struk ${noRef}`,
-                                    text: pesanTeks
-                                });
-                                return;
-                            } catch (err) {
-                                if (err.name === 'AbortError') return;
-                            }
-                        }
-                    }
+                const noRef = (document.getElementById('struk-no-ref')?.textContent || Date.now()).trim();
+                const namaFile = `struk-plalangan-${noRef}.png`;
 
-                    // Fallback: Share teks saja atau buka WhatsApp langsung
-                    if (navigator.share) {
+                canvas.toBlob((blob) => {
+                    if (!blob) return;
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = namaFile;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }, 'image/png');
+            }).catch(() => {
+                if (tombolAksi) tombolAksi.style.display = 'flex';
+                alert('Gagal mengunduh gambar struk.');
+            });
+        }
+
+        function bagikanStrukDigital() {
+            const areaStruk = document.getElementById('area-struk-digital');
+            const tombolAksi = document.getElementById('aksi-struk-btn');
+            if (!areaStruk) return;
+
+            if (tombolAksi) tombolAksi.style.display = 'none';
+
+            html2canvas(areaStruk, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                allowTaint: true
+            }).then(canvas => {
+                if (tombolAksi) tombolAksi.style.display = 'flex';
+
+                const noRef = (document.getElementById('struk-no-ref')?.textContent || Date.now()).trim();
+                const nama = (document.getElementById('struk-nama')?.textContent || '').trim();
+                const nominal = (document.getElementById('struk-nominal')?.textContent || '').trim();
+                const namaFile = `struk-plalangan-${noRef}.png`;
+
+                canvas.toBlob(async (blob) => {
+                    if (!blob) return;
+
+                    const file = new File([blob], namaFile, { type: 'image/png' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
                         try {
-                            await navigator.share({ title: `Struk ${noRef}`, text: pesanTeks });
+                            await navigator.share({
+                                files: [file],
+                                title: `Struk ${noRef}`,
+                                text: `Bukti Pembayaran PLALANGAN.NET\nNama: ${nama}\nTotal: ${nominal}\nRef: ${noRef}`
+                            });
                             return;
                         } catch (err) {
                             if (err.name === 'AbortError') return;
                         }
                     }
-                    window.open(`https://wa.me/?text=${encodeURIComponent(pesanTeks)}`, '_blank');
+
+                    // Fallback jika browser PC tidak mendukung Share gambar langsung
+                    alert('Browser ini belum mendukung berbagi gambar langsung. Gunakan tombol Download lalu kirim manual.');
                 }, 'image/png');
-            }).catch(err => {
+            }).catch(() => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
-                alert('Gagal menyiapkan gambar: ' + (err.message || err));
+                alert('Gagal menyiapkan gambar untuk dibagikan.');
             });
         }
 
