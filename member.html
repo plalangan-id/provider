@@ -58,6 +58,113 @@
             box-shadow: 0 10px 15px -3px rgba(6, 182, 212, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.4);
             color: #ffffff;
         }
+
+        /* ========================================================================
+           [SEKAT STYLE MODE GELAP] Hanya aktif saat class .dark-mode dinyalakan
+           ======================================================================== */
+        #app-container,
+        #app-container .bg-white,
+        #app-container [class*="icon-3d-"] {
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+
+        body.dark-mode {
+            background-color: #070d18 !important;
+            color: #f1f5f9 !important;
+        }
+
+        #app-container.dark-mode {
+            background: linear-gradient(180deg, #09111f 0%, #0f1c2e 50%, #0a1322 100%) !important;
+            color: #f1f5f9 !important;
+        }
+
+        /* Kartu & kotak menu jadi kaca gelap transparan */
+        #app-container.dark-mode .bg-white,
+        #app-container.dark-mode .bg-white\/90,
+        #app-container.dark-mode .bg-white\/85,
+        #app-container.dark-mode .bg-slate-50,
+        #app-container.dark-mode .bg-slate-100 {
+            background-color: rgba(15, 23, 42, 0.65) !important;
+            border-color: rgba(56, 189, 248, 0.16) !important;
+            color: #f1f5f9 !important;
+            backdrop-filter: blur(12px);
+        }
+
+        /* Efek hover tombol menu di mode gelap */
+        #app-container.dark-mode .hover\:bg-slate-50:hover,
+        #app-container.dark-mode .hover\:bg-slate-100:hover {
+            background-color: rgba(30, 41, 59, 0.8) !important;
+        }
+
+        /* Garis pemisah & teks agar tetap jelas terbaca */
+        #app-container.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+        #app-container.dark-mode .border-slate-100,
+        #app-container.dark-mode .border-slate-200 {
+            border-color: rgba(51, 65, 85, 0.65) !important;
+        }
+        #app-container.dark-mode .text-slate-800,
+        #app-container.dark-mode .text-slate-700 {
+            color: #f8fafc !important;
+        }
+        #app-container.dark-mode .text-slate-600,
+        #app-container.dark-mode .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+
+        /* Bottom Nav Bar ikut gelap transparan */
+        #app-container.dark-mode #bottom-nav-bar {
+            background-color: rgba(15, 23, 42, 0.88) !important;
+            border-color: rgba(56, 189, 248, 0.18) !important;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6) !important;
+        }
+
+        /* Haluskan semua ikon 3D solid supaya menyatu di mode gelap */
+        #app-container.dark-mode [class*="icon-3d-"] {
+            background: rgba(30, 41, 59, 0.82) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+        }
+        #app-container.dark-mode .icon-3d-blue i    { color: #38bdf8 !important; }
+        #app-container.dark-mode .icon-3d-amber i   { color: #fbbf24 !important; }
+        #app-container.dark-mode .icon-3d-emerald i { color: #34d399 !important; }
+        #app-container.dark-mode .icon-3d-purple i  { color: #c084fc !important; }
+        #app-container.dark-mode .icon-3d-rose i    { color: #fb7185 !important; }
+        #app-container.dark-mode .icon-3d-cyan i    { color: #22d3ee !important; }
+
+        /* ========================================================================
+           [SEKAT ANIMASI NAVIGASI & PERPINDAHAN TAB]
+           ======================================================================== */
+        #bottom-nav-bar .nav-item {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+        }
+        #bottom-nav-bar .nav-item:active {
+            transform: scale(0.88);
+        }
+        #bottom-nav-bar .nav-item > div {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, opacity 0.25s ease;
+        }
+        #bottom-nav-bar .nav-item.nav-active > div {
+            transform: translateY(-7px) scale(1.12);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.45);
+            opacity: 1 !important;
+        }
+        #app-container.dark-mode #bottom-nav-bar .nav-item.nav-active > div {
+            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.4);
+        }
+        @keyframes tabFadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .tab-animate-in {
+            animation: tabFadeSlide 0.28s ease-out forwards;
+        }
+        #app-container.dark-mode input,
+        #app-container.dark-mode textarea,
+        #app-container.dark-mode select {
+            background-color: rgba(30, 41, 59, 0.85) !important;
+            border-color: rgba(56, 189, 248, 0.25) !important;
+            color: #f8fafc !important;
+        }
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen flex justify-center items-start text-slate-800 select-none">
@@ -66,38 +173,76 @@
     <div class="w-full max-w-md bg-slate-50 min-h-screen pb-24 relative flex flex-col shadow-lg overflow-hidden" id="app-container">
 
         <!-- ========================================================================
-            [SEKAT LAYOUT 1] FORM LOGIN MEMBER
+            [SEKAT LAYOUT 1] FORM LOGIN MEMBER (DARK GLASSMORPHISM 2027)
             ======================================================================== -->
-        <div id="login-member-page" class="flex-1 flex flex-col justify-center items-center px-6 py-12 bg-white relative z-10">
-            <div class="text-center mb-8">
-                <div class="w-20 h-20 icon-3d-blue rounded-3xl flex items-center justify-center mx-auto mb-3">
-                    <i class="fa-solid fa-wifi text-3xl drop-shadow-md"></i>
-                </div>
-                <h1 class="text-3xl font-extrabold tracking-tight">
-                    <span class="text-amber-400">PLALANGAN</span><span class="text-blue-600">.NET</span>
-                </h1>
-                <p class="text-xs text-slate-400 mt-1">Masuk Untuk Cek Tagihan Wifi | iuran Kampung</p>
-            </div>
-            
-            <div class="w-full space-y-4">
-                <div>
-                    <label class="text-xs font-semibold text-slate-500 block mb-1">ID User / No. Whatsapp (Gunakan 6281**********)</label>
-                    <input type="text" id="input-id" placeholder="Contoh: 628123456789" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition-colors">
-                </div>
-                <button onclick="cekIdPelanggan()" id="btn-submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl py-3 text-sm shadow-sm transition-colors flex justify-center items-center">
-                    <span>LOGIN MEMBER</span>
-                </button>
-                <p id="error-msg" class="text-xs text-red-500 text-center hidden"></p>
+        <div id="login-member-page" class="flex-1 flex flex-col justify-center items-center px-6 py-10 min-h-screen bg-[#0c1626] relative z-10 overflow-hidden text-white">
 
-                <!-- KETERANGAN VERSI APLIKASI -->
-                <div class="pt-2 text-center">
-                    <p class="text-[10px] font-bold text-slate-400/80 tracking-widest uppercase">
-                        Plalangan.net v1.2
-                    </p>
+            <!-- Latar Belakang Gradasi & Cahaya Glow (Pure CSS, Sangat Ringan) -->
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_22%,rgba(37,99,235,0.22),transparent_60%),radial-gradient(circle_at_50%_62%,rgba(6,182,212,0.12),transparent_55%),linear-gradient(180deg,#09111f_0%,#0f1c2e_50%,#0a1322_100%)] pointer-events-none"></div>
+
+            <!-- Ornamen Ikon Sinyal WiFi Transparan di Latar Belakang -->
+            <i class="fa-solid fa-wifi absolute top-[14%] left-[12%] text-4xl text-cyan-400/10 -rotate-12 pointer-events-none"></i>
+            <i class="fa-solid fa-wifi absolute top-[26%] right-[10%] text-3xl text-blue-400/10 rotate-12 pointer-events-none"></i>
+
+            <!-- Header & Ikon WiFi Glow -->
+            <div class="text-center mb-8 relative z-10">
+                <div class="w-24 h-24 mx-auto mb-5 rounded-[28px] bg-gradient-to-b from-slate-800/80 to-slate-900/90 border border-cyan-400/40 shadow-[0_0_35px_rgba(34,211,238,0.28),inset_0_1px_1px_rgba(255,255,255,0.15)] backdrop-blur-md flex items-center justify-center relative">
+                    <i class="fa-solid fa-wifi text-4xl text-cyan-300 drop-shadow-[0_0_14px_rgba(34,211,238,0.85)]"></i>
                 </div>
+
+                <h1 class="text-3xl font-extrabold tracking-wide">
+                    <span class="text-amber-400">PLALANGAN</span><span class="text-sky-400">.NET</span>
+                </h1>
+                <p class="text-xs text-slate-300/90 mt-1.5 font-medium tracking-wide">
+                    Masuk Untuk Cek Tagihan Wifi | Iuran Kampung
+                </p>
+            </div>
+
+            <!-- Kartu Form Login Dark Glassmorphism -->
+            <div class="w-full bg-slate-900/60 backdrop-blur-xl border border-slate-700/70 rounded-3xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45),0_0_25px_rgba(56,189,248,0.08)] space-y-5 relative z-10">
+                <div>
+                    <label class="text-sm font-bold text-slate-100 block">
+                        ID User / No. Whatsapp
+                    </label>
+                    <p class="text-[11px] text-slate-400 mt-0.5 mb-3">
+                        (Gunakan format 6281xxxxxxxx)
+                    </p>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                        </span>
+                        <input type="text" id="input-id" placeholder="Contoh: 628123456789" class="w-full bg-slate-800/70 border border-slate-600/70 rounded-xl pl-12 pr-4 py-3.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition-all">
+                    </div>
+                </div>
+
+                <button onclick="cekIdPelanggan()" id="btn-submit" class="w-full bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 hover:from-blue-500 hover:to-sky-400 active:scale-[0.98] text-white font-bold tracking-wider rounded-xl py-3.5 text-sm shadow-[0_8px_25px_rgba(37,99,235,0.45)] transition-all flex justify-center items-center gap-2">
+                    <span>LOGIN MEMBER</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+
+                <p id="error-msg" class="text-xs text-rose-400 font-medium text-center hidden"></p>
+            </div>
+
+            <!-- Link Bantuan & CS -->
+            <div class="mt-7 text-center space-y-2.5 text-xs relative z-10">
+                <p class="text-slate-300/90 flex items-center justify-center gap-1.5">
+                    Butuh Bantuan?
+                    <a href="https://wa.me/6281234567890?text=Halo%20Admin%20PLALANGAN.NET,%20saya%20butuh%20bantuan%20login%20Member" target="_blank" class="text-sky-400 hover:text-sky-300 font-semibold transition-colors">Hubungi Admin Whatsapp</a>
+                    <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i>
+                </p>
+                <p class="text-slate-300/90">
+                    Lupa ID / Belum Terdaftar?
+                    <a href="https://wa.me/6281234567890?text=Halo%20CS%20PLALANGAN.NET,%20saya%20lupa%20ID%20/%20belum%20terdaftar" target="_blank" class="text-sky-400 hover:text-sky-300 font-semibold transition-colors">Hubungi CS</a>
+                </p>
+            </div>
+
+            <!-- KETERANGAN VERSI APLIKASI -->
+            <div class="pt-10 text-center relative z-10">
+                <p class="text-[11px] font-semibold text-slate-500 tracking-widest uppercase">
+                    PLALANGAN.NET • V2.0 (2027)
+                </p>
             </div>
         </div>
-
         <!-- ========================================================================
            [SEKAT LAYOUT 2] DASHBOARD MEMBER
            ======================================================================== -->
@@ -137,20 +282,20 @@
                     </div>
                     <span class="text-[10px] font-semibold">Home</span>
                 </button>
-                <button onclick="switchTab('tagihan')" id="nav-tagihan" class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-600 transition-all">
-                    <div class="w-8 h-8 icon-3d-amber rounded-xl flex items-center justify-center mb-1 opacity-70 nav-icon-inactive">
-                        <i class="fa-solid fa-file-lines text-xs drop-shadow-md"></i>
-                    </div>
-                    <span class="text-[10px] font-medium">Tagihan</span>
-                </button>
                 <button onclick="switchTab('voucher')" id="nav-voucher" class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-600 transition-all">
                     <div class="w-8 h-8 icon-3d-cyan rounded-xl flex items-center justify-center mb-1 opacity-70 nav-icon-inactive">
                         <i class="fa-solid fa-ticket text-xs drop-shadow-md"></i>
                     </div>
                     <span class="text-[10px] font-medium">Voucher</span>
                 </button>
+                <a href="https://plalangan-id.github.io/Kartu-Digital2027/" target="_blank" rel="noopener noreferrer" class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-600 transition-all">
+                    <div class="w-8 h-8 icon-3d-emerald rounded-xl flex items-center justify-center mb-1 opacity-90">
+                        <i class="fa-solid fa-qrcode text-xs drop-shadow-md"></i>
+                    </div>
+                    <span class="text-[10px] font-medium">Scan QR</span>
+                </a>
                 <button onclick="switchTab('riwayat')" id="nav-riwayat" class="nav-item flex-1 flex flex-col items-center justify-center py-2 text-slate-400 hover:text-slate-600 transition-all">
-                    <div class="w-8 h-8 icon-3d-emerald rounded-xl flex items-center justify-center mb-1 opacity-70 nav-icon-inactive">
+                    <div class="w-8 h-8 icon-3d-amber rounded-xl flex items-center justify-center mb-1 opacity-70 nav-icon-inactive">
                         <i class="fa-solid fa-clock-rotate-left text-xs drop-shadow-md"></i>
                     </div>
                     <span class="text-[10px] font-medium">Riwayat</span>
@@ -246,7 +391,7 @@
                 </p>
             </div>
 
-            <!-- TOMBOL AKSI (OTOMATIS DISEMBUNYIKAN SAAT DOWNLOAD) -->
+           <!-- TOMBOL AKSI (OTOMATIS DISEMBUNYIKAN SAAT DOWNLOAD) -->
             <div id="aksi-struk-btn" class="flex items-center justify-end space-x-2 pt-3">
                 <button type="button" onclick="downloadStrukDigital()" title="Download Struk" class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
                     <i class="fa-solid fa-download text-xs"></i>
@@ -256,6 +401,7 @@
                 </button>
             </div>
         </div>
+    </div>
 
     <!-- ========================================================================
        [SEKAT LOGIKA JAVASCRIPT UTAMA]
@@ -444,9 +590,14 @@
         function switchTab(tabName) {
             const mainContent = document.getElementById('main-content');
             if(!mainContent) return;
+
+            // Reset & nyalakan ulang animasi halaman masuk
+            mainContent.classList.remove('tab-animate-in');
+            void mainContent.offsetWidth; // pemicu agar animasi terulang setiap ganti tab
+            mainContent.classList.add('tab-animate-in');
             
             document.querySelectorAll('.nav-item').forEach(el => {
-                el.classList.remove('text-blue-600', 'font-semibold');
+                el.classList.remove('text-blue-600', 'font-semibold', 'nav-active');
                 el.classList.add('text-slate-400');
                 const iconDiv = el.querySelector('div');
                 if(iconDiv) iconDiv.classList.add('opacity-70', 'nav-icon-inactive');
@@ -454,7 +605,7 @@
             const activeNav = document.getElementById(`nav-${tabName}`);
             if (activeNav) {
                 activeNav.classList.remove('text-slate-400');
-                activeNav.classList.add('text-blue-600', 'font-semibold');
+                activeNav.classList.add('text-blue-600', 'font-semibold', 'nav-active');
                 const activeIconDiv = activeNav.querySelector('div');
                 if(activeIconDiv) activeIconDiv.classList.remove('opacity-70', 'nav-icon-inactive');
             }
@@ -555,9 +706,10 @@
                         <div class="text-3xl font-extrabold mt-2 tracking-tight">Rp ${activeUserData.isLunas ? '0' : activeUserData.nominalAsli}</div>
                         <p class="text-xs opacity-90 mt-1">${activeUserData.isLunas ? 'Layanan aktif penuh' : '1 tagihan aktif'}</p>
                         
-                        <button onclick="switchTab('tagihan')" class="absolute right-5 bottom-6 bg-white text-blue-600 font-semibold text-xs px-4 py-2 rounded-xl shadow-sm hover:bg-slate-50 transition-colors">
-                            Detail
-                        </button>
+                        <button onclick="toggleTheme(); switchTab('home');" title="Ganti Mode Gelap / Terang"
+    class="absolute right-5 bottom-6 p-2 text-2xl active:scale-90 transition-transform bg-transparent border-0 shadow-none">
+    <i class="fa-solid ${document.body.classList.contains('dark-mode') ? 'fa-sun text-amber-300' : 'fa-moon text-white'} drop-shadow-md"></i>
+</button>
                     </section>
 
                     <!-- GRID 8 MENU KATEGORI -->
@@ -956,6 +1108,7 @@
             // [SEKAT TAB 6] TAB AKUN MEMBER
             // ====================================================================
             else if (tabName === 'akun') {
+                const isDark = document.body.classList.contains('dark-mode');
                 mainContent.innerHTML = `
                     <div class="space-y-4 pt-2 pb-12">
                         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex items-center space-x-4">
@@ -989,6 +1142,22 @@
                         </div>
 
                         <div class="bg-white rounded-3xl p-2 shadow-sm border border-slate-100 divide-y divide-slate-100">
+                            <!-- MENU BARU: TOGGLE MODE GELAP / TERANG -->
+                            <button onclick="toggleTheme(); switchTab('akun');" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 rounded-2xl transition-colors text-left">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-9 h-9 ${isDark ? 'bg-amber-500/20 text-amber-400' : 'bg-indigo-50 text-indigo-600'} rounded-xl flex items-center justify-center">
+                                        <i class="fa-solid ${isDark ? 'fa-sun' : 'fa-moon'} text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-800">Tampilan Aplikasi</h4>
+                                        <p class="text-[10px] text-slate-400">${isDark ? 'Mode Gelap aktif (Klik ke Terang)' : 'Mode Terang aktif (Klik ke Gelap)'}</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${isDark ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
+                                    ${isDark ? 'GELAP' : 'TERANG'}
+                                </span>
+                            </button>
+
                             <a href="https://wa.me/6281936999919?text=Halo%20Admin%20PLALANGAN.NET,%20saya%20${encodeURIComponent(activeUserData.nama)}%20(ID:%20${activeUserData.idUser})%20butuh%20bantuan." target="_blank" class="flex items-center justify-between p-3.5 hover:bg-slate-50 rounded-2xl transition-colors">
                                 <div class="flex items-center space-x-3">
                                     <div class="w-9 h-9 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
@@ -1022,7 +1191,7 @@
                         </button>
 
                         <div class="text-center pt-2">
-                            <p class="text-[10px] font-bold text-slate-400">PLALANGAN.NET App v1.2</p>
+                            <p class="text-[10px] font-bold text-slate-400">PLALANGAN.NET App v2.0 (2027)</p>
                             <p class="text-[9px] text-slate-500 mt-0.5">Layanan Digital RT / RW Pemuda Plalangan</p>
                         </div>
                     </div>
@@ -1752,6 +1921,33 @@
                 alert("Kode voucher " + kode + " berhasil disalin!");
             });
         }
+
+        // ====================================================================
+        // [SEKAT JS] PENGATUR MODE GELAP / TERANG
+        // ====================================================================
+        function applyTheme(mode) {
+            const app = document.getElementById('app-container');
+            if (mode === 'dark') {
+                document.body.classList.add('dark-mode');
+                app.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+                app.classList.remove('dark-mode');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.classList.contains('dark-mode');
+            const nextMode = isDark ? 'light' : 'dark';
+            localStorage.setItem('plalangan_theme', nextMode);
+            applyTheme(nextMode);
+        }
+
+        // Otomatis muat tema terakhir yang dipilih warga saat aplikasi dibuka
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('plalangan_theme') || 'light';
+            applyTheme(savedTheme);
+        });
     </script>
 </body>
 </html>
