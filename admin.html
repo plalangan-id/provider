@@ -86,6 +86,74 @@
             transform: translateY(-2px) scale(1.01);
             box-shadow: 0 14px 24px -6px rgba(37, 99, 235, 0.14);
         }
+
+        /* === MODE GELAP (SINKRON DENGAN HALAMAN MEMBER) === */
+        #app-container.dark-mode {
+            background-color: #0b1120 !important;
+            color: #f8fafc !important;
+        }
+        #app-container.dark-mode header,
+        #app-container.dark-mode #bottom-nav-bar {
+            background-color: rgba(15, 23, 42, 0.92) !important;
+            border-color: rgba(56, 189, 248, 0.15) !important;
+        }
+        #app-container.dark-mode .bg-white,
+        #app-container.dark-mode .stack-3d-card {
+            background-color: rgba(30, 41, 59, 0.85) !important;
+            border-color: rgba(148, 163, 184, 0.15) !important;
+            color: #f8fafc !important;
+        }
+        #app-container.dark-mode .text-slate-800,
+        #app-container.dark-mode .text-slate-700 {
+            color: #f1f5f9 !important;
+        }
+        #app-container.dark-mode .text-slate-600,
+        #app-container.dark-mode .text-slate-500,
+        #app-container.dark-mode .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        #app-container.dark-mode input,
+        #app-container.dark-mode textarea,
+        #app-container.dark-mode select {
+            background-color: rgba(30, 41, 59, 0.85) !important;
+            border-color: rgba(56, 189, 248, 0.25) !important;
+            color: #f8fafc !important;
+        }
+        #app-container.dark-mode table,
+        #app-container.dark-mode th,
+        #app-container.dark-mode td {
+            border-color: rgba(148, 163, 184, 0.2) !important;
+        }
+        #app-container.dark-mode thead tr th {
+            background-color: rgba(15, 23, 42, 0.95) !important;
+            color: #e2e8f0 !important;
+        }
+
+        /* === ANIMASI NAVIGASI & PERPINDAHAN TAB === */
+        #bottom-nav-bar .nav-item {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+        }
+        #bottom-nav-bar .nav-item:active {
+            transform: scale(0.88);
+        }
+        #bottom-nav-bar .nav-item > div {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, opacity 0.25s ease;
+        }
+        #bottom-nav-bar .nav-item.nav-active > div {
+            transform: translateY(-7px) scale(1.12);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.45);
+            opacity: 1 !important;
+        }
+        #app-container.dark-mode #bottom-nav-bar .nav-item.nav-active > div {
+            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.4);
+        }
+        @keyframes tabFadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .tab-animate-in {
+            animation: tabFadeSlide 0.28s ease-out forwards;
+        }
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen flex justify-center items-start text-slate-800 select-none">
@@ -94,21 +162,26 @@
     <div class="w-full max-w-md bg-slate-50 min-h-screen pb-28 relative flex flex-col shadow-lg overflow-hidden" id="app-container">
 
         <!-- ================= 1. FORM LOGIN ADMIN (PIN) ================= -->
-        <div id="login-admin-page" class="flex-1 flex flex-col justify-center items-center px-6 py-12 bg-white relative z-10">
-            <div class="text-center mb-8">
-                <div class="w-20 h-20 icon-member-yellow rounded-3xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <i class="fa-solid fa-key text-3xl text-white drop-shadow-md"></i>
+        <div id="login-admin-page" class="flex-1 flex flex-col justify-center items-center px-6 py-12 bg-slate-950 relative z-10 overflow-hidden">
+            <div class="w-72 h-72 bg-blue-600/20 rounded-full blur-3xl absolute -top-16 -left-16 pointer-events-none"></div>
+            <div class="w-72 h-72 bg-amber-500/15 rounded-full blur-3xl absolute -bottom-16 -right-16 pointer-events-none"></div>
+
+            <div class="w-full max-w-sm bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-7 shadow-2xl relative z-10">
+                <div class="text-center mb-7">
+                    <div class="w-20 h-20 icon-member-yellow rounded-3xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                        <i class="fa-solid fa-key text-3xl text-white drop-shadow-md"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-white tracking-tight">AKSES OTORITAS</h2>
+                    <p class="text-xs text-slate-400 mt-1">Masukkan Kunci Khusus / PIN Admin</p>
                 </div>
-                <h2 class="text-2xl font-extrabold text-slate-800">AKSES OTORITAS</h2>
-                <p class="text-xs text-slate-400 mt-1">Masukkan Kunci Khusus / PIN Admin</p>
-            </div>
-            <div class="w-full space-y-4">
-                <div>
-                    <label class="text-xs font-semibold text-slate-500 block mb-1">PIN Khusus Admin</label>
-                    <input type="password" id="input-admin-pin" placeholder="••••••••" class="w-full border border-slate-200 rounded-2xl px-4 py-3.5 text-sm focus:outline-none focus:border-amber-500 tracking-widest text-center text-lg font-bold bg-slate-50">
+                <div class="w-full space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-300 block mb-1.5">PIN Khusus Admin</label>
+                        <input type="password" id="input-admin-pin" placeholder="••••••••" class="w-full border border-white/15 rounded-2xl px-4 py-3.5 text-sm focus:outline-none focus:border-amber-400 tracking-widest text-center text-lg font-bold bg-slate-900/70 text-white placeholder-slate-500">
+                    </div>
+                    <button onclick="prosesLoginAdmin()" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-2xl py-3.5 text-sm shadow-lg shadow-blue-900/40 transition-all active:scale-95">MASUK DASHBOARD ADMIN</button>
+                    <p id="msg-admin-error" class="text-xs text-rose-400 text-center hidden font-medium"></p>
                 </div>
-                <button onclick="prosesLoginAdmin()" class="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-bold rounded-2xl py-3.5 text-sm shadow-md shadow-blue-200 transition-all">MASUK DASHBOARD ADMIN</button>
-                <p id="msg-admin-error" class="text-xs text-red-500 text-center hidden font-medium"></p>
             </div>
         </div>
 
@@ -124,6 +197,9 @@
                 </div>
                 
                 <div class="flex items-center space-x-3">
+                    <button type="button" onclick="toggleThemeAdmin()" id="btn-theme-admin" class="w-8 h-8 flex items-center justify-center text-amber-500 active:scale-90 transition-all cursor-pointer" title="Ganti Mode Gelap / Terang">
+                        <i id="icon-theme-admin" class="fa-solid fa-moon text-lg"></i>
+                    </button>
                     <div class="text-right">
                         <span class="text-[10px] text-slate-400 block">Hallo</span>
                         <span class="text-xs font-bold text-slate-800">Admin</span>
@@ -139,9 +215,9 @@
                 <!-- Dirender secara dinamis oleh JS -->
             </main>
 
-            <!-- BOTTOM NAVIGATION BAR -->
+            <!-- BOTTOM NAVIGATION BAR (SCAN DI TENGAH) -->
             <nav id="bottom-nav-bar" class="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-slate-100 p-2 flex justify-between items-center z-50">
-                <button onclick="switchTabAdmin('home')" id="nav-home" class="nav-item flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl text-blue-600 bg-blue-50/80 transition-all">
+                <button onclick="switchTabAdmin('home')" id="nav-home" class="nav-item nav-active flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl text-blue-600 transition-all">
                     <div class="w-7 h-7 rounded-xl icon-member-blue flex items-center justify-center text-xs mb-1">
                         <i class="fa-solid fa-house text-white"></i>
                     </div>
@@ -153,6 +229,15 @@
                     </div>
                     <span class="text-[9px] font-medium">Pesanan</span>
                 </button>
+
+                <!-- TOMBOL SCAN QR DI POSISI TENGAH -->
+                <a href="https://plalangan-id.github.io/Kartu-Digital2027/" target="_blank" id="nav-scan" class="nav-item flex flex-col items-center justify-center -mt-5 px-2 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/40 border-2 border-white">
+                        <i class="fa-solid fa-qrcode text-white text-xl"></i>
+                    </div>
+                    <span class="text-[9px] font-bold text-blue-600 mt-1">Scan</span>
+                </a>
+
                 <button onclick="switchTabAdmin('pelanggan')" id="nav-pelanggan" class="nav-item flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl text-slate-400 hover:text-slate-600 transition-all">
                     <div class="w-7 h-7 rounded-xl icon-member-yellow flex items-center justify-center text-xs mb-1">
                         <i class="fa-solid fa-users text-white"></i>
@@ -164,12 +249,6 @@
                         <i class="fa-solid fa-wallet text-white"></i>
                     </div>
                     <span class="text-[9px] font-medium">Tabungan</span>
-                </button>
-                <button onclick="switchTabAdmin('beban')" id="nav-beban" class="nav-item flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl text-slate-400 hover:text-slate-600 transition-all">
-                    <div class="w-7 h-7 rounded-xl icon-member-orange flex items-center justify-center text-xs mb-1">
-                        <i class="fa-solid fa-hand-holding-dollar text-white"></i>
-                    </div>
-                    <span class="text-[9px] font-medium">Iuran</span>
                 </button>
             </nav>
         </div>
@@ -348,7 +427,7 @@
                 </button>
             </div>
         </div>
-
+    </div> <!-- <-- Tambahkan </div> ini -->
 
     <!-- LOGIKA JAVASCRIPT ADMIN -->
     <script>
@@ -375,11 +454,33 @@
         };
 
         window.addEventListener('DOMContentLoaded', () => {
+            applyThemeAdmin(localStorage.getItem('plalangan_theme') || 'light');
             const savedRole = localStorage.getItem('app_role');
             if (savedRole === 'admin') {
                 masukDashboardAdmin();
             }
         });
+
+        function applyThemeAdmin(mode) {
+            const container = document.getElementById('app-container');
+            const icon = document.getElementById('icon-theme-admin');
+            if (!container) return;
+            if (mode === 'dark') {
+                container.classList.add('dark-mode');
+                if (icon) icon.className = 'fa-solid fa-sun text-lg text-amber-400';
+            } else {
+                container.classList.remove('dark-mode');
+                if (icon) icon.className = 'fa-solid fa-moon text-lg text-slate-600';
+            }
+        }
+
+        function toggleThemeAdmin() {
+            const container = document.getElementById('app-container');
+            const isDark = container.classList.contains('dark-mode');
+            const nextMode = isDark ? 'light' : 'dark';
+            localStorage.setItem('plalangan_theme', nextMode);
+            applyThemeAdmin(nextMode);
+        }
 
         function prosesLoginAdmin() {
             const pinInput = document.getElementById('input-admin-pin').value.trim();
@@ -650,15 +751,20 @@
         function switchTabAdmin(tabName) {
             const mainContent = document.getElementById('main-content');
             if(!mainContent) return;
+
+            // Reset & nyalakan ulang animasi halaman masuk
+            mainContent.classList.remove('tab-animate-in');
+            void mainContent.offsetWidth;
+            mainContent.classList.add('tab-animate-in');
             
             document.querySelectorAll('.nav-item').forEach(el => {
-                el.classList.remove('text-blue-600', 'bg-blue-50/80');
+                el.classList.remove('text-blue-600', 'bg-blue-50/80', 'nav-active');
                 el.classList.add('text-slate-400');
             });
             const activeNav = document.getElementById(`nav-${tabName}`);
             if (activeNav) {
                 activeNav.classList.remove('text-slate-400');
-                activeNav.classList.add('text-blue-600', 'bg-blue-50/80');
+                activeNav.classList.add('text-blue-600', 'nav-active');
             }
 
             if (tabName === 'home') {
