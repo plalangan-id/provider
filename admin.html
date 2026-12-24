@@ -159,7 +159,7 @@
 <body class="bg-slate-50 min-h-screen flex justify-center items-start text-slate-800 select-none">
 
     <!-- Container Utama App Admin -->
-    <div class="w-full max-w-md bg-slate-50 min-h-screen pb-28 relative flex flex-col shadow-lg overflow-hidden" id="app-container">
+    <div class="w-full max-w-md bg-slate-50 h-[100dvh] relative flex flex-col shadow-lg overflow-hidden" id="app-container">
 
         <!-- ================= 1. FORM LOGIN ADMIN (PIN) ================= -->
         <div id="login-admin-page" class="flex-1 flex flex-col justify-center items-center px-6 py-12 bg-slate-950 relative z-10 overflow-hidden">
@@ -211,12 +211,12 @@
             </header>
 
             <!-- KONTEN UTAMA DENGAN SCROLL -->
-            <main id="main-content" class="px-5 space-y-5 flex-1 overflow-y-auto no-scrollbar pt-3">
+            <main id="main-content" class="px-5 space-y-5 flex-1 overflow-y-auto no-scrollbar pt-3 pb-28">
                 <!-- Dirender secara dinamis oleh JS -->
             </main>
 
             <!-- BOTTOM NAVIGATION BAR (SCAN DI TENGAH) -->
-            <nav id="bottom-nav-bar" class="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-slate-100 p-2 flex justify-between items-center z-50">
+            <nav id="bottom-nav-bar" class="fixed bottom-3 left-3 right-3 max-w-md mx-auto bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-slate-100 p-2 flex justify-between items-center z-50">
                 <button onclick="switchTabAdmin('home')" id="nav-home" class="nav-item nav-active flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl text-blue-600 transition-all">
                     <div class="w-7 h-7 rounded-xl icon-member-blue flex items-center justify-center text-xs mb-1">
                         <i class="fa-solid fa-house text-white"></i>
