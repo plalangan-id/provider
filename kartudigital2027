@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>KARTU DIGITAL 2027 - Dsun.Plalangan Ds.Prodo</title>
+
+  <!-- ===== SEKAT 1: LIBRARY SWIPER & SCANNER (CDN) ===== -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
+
+  <style>
+    /* =========================================
+       SEKAT 2: WARNA & VARIABEL GLOBAL
+    ========================================= */
+    :root {
+      --bg-app: #0f1115;
+      --bg-surface: #181c24;
+      --bg-card-sub: #12161d;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --lunas: #10b981;
+      --belum: #ef4444;
+      --border: #2a3140;
+      --radius: 16px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-bottom: 90px;
+    }
+
+    /* =========================================
+       SEKAT 3: PORTAL SCAN 1 KOTAK (1:1 SQUARE)
+    ========================================= */
+    .portal-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: var(--bg-app);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .portal-gate.open {
+      display: flex;
+    }
+
+    .portal-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .portal-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #fff;
+    }
+
+    .portal-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      margin-bottom: 16px;
+    }
+
+    .portal-scan-square {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #0b0d11;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portal-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .portal-scan-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 12px;
+      pointer-events: none;
+    }
+
+    .portal-scan-placeholder.hide {
+      display: none;
+    }
+
+    .portal-error {
+      min-height: 18px;
+      font-size: 0.74rem;
+      color: var(--belum);
+      margin-bottom: 8px;
+    }
+
+    .portal-btn-main {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #111;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .portal-btn-main:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    /* =========================================
+       SEKAT 4: HEADER & PROFIL WARGA
+    ========================================= */
+    .app-header {
+      text-align: center;
+      padding: 18px 16px 10px;
+    }
+
+    .app-title {
+      font-size: clamp(1.65rem, 6.8vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      color: #fff;
+    }
+
+    .app-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .profile-wrap {
+      max-width: 520px;
+      margin: 4px auto 8px;
+      padding: 0 14px;
+    }
+
+    .profile-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      align-items: center;
+    }
+
+    .profile-nama { font-size: 0.98rem; font-weight: 700; color: #fff; }
+    .profile-id { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+    .profile-nominal-box { text-align: right; }
+    .profile-nominal-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .profile-nominal { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+    .progress-area { grid-column: 1 / -1; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 5px; }
+    .progress-count { font-weight: 700; color: var(--lunas); }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-card-sub); border: 1px solid var(--border); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #059669, var(--lunas)); border-radius: 999px; transition: width 0.25s ease; }
+
+    /* =========================================
+       SEKAT 5: PIL BULAN & KARTU SWIPER
+    ========================================= */
+    .month-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 14px 4px;
+      scrollbar-width: none;
+    }
+    .month-pills::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      flex: 0 0 auto;
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: var(--accent); color: #111; border-color: var(--accent); }
+    .pill-btn.is-lunas { border-color: var(--lunas); color: var(--lunas); }
+    .pill-btn.active.is-lunas { background: var(--lunas); color: #fff; }
+
+    .swiper-section { width: 100%; max-width: 900px; margin: 0 auto; overflow: hidden; }
+    .swiper { width: 100%; padding: 22px 0 32px; }
+
+    .swiper-slide {
+      width: clamp(232px, 72vw, 292px);
+      height: 350px;
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      color: #fff;
+      will-change: transform;
+      transform: translateZ(0);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .swiper-slide-active {
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .bg-1 { background: linear-gradient(160deg, #021b79, #0575e6); }
+    .bg-2 { background: linear-gradient(160deg, #23074d, #cc5333); }
+    .bg-3 { background: linear-gradient(160deg, #0f5132, #198754); }
+    .bg-4 { background: linear-gradient(160deg, #4a1c6f, #b06ab3); }
+    .bg-5 { background: linear-gradient(160deg, #093028, #237a57); }
+    .bg-6 { background: linear-gradient(160deg, #3b2421, #8e6c88); }
+
+    .card-top small { display: block; font-size: 0.72rem; opacity: 0.82; letter-spacing: 1px; }
+    .card-top h2 { font-size: 1.65rem; margin-top: 4px; }
+    .card-body { margin: 8px 0; }
+
+    .badge-status {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      background: rgba(0, 0, 0, 0.3);
+      margin-bottom: 8px;
+    }
+    .badge-status.lunas { background: var(--lunas); color: #fff; }
+    .badge-status.belum { background: var(--belum); color: #fff; }
+    .card-date { font-size: 0.78rem; opacity: 0.9; }
+
+    .btn-bayar {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #fff;
+      color: #111;
+    }
+    .btn-bayar:disabled { background: rgba(255, 255, 255, 0.22); color: #fff; cursor: default; }
+
+    /* =========================================
+       SEKAT 6: TOMBOL BAWAH (3 TOMBOL)
+    ========================================= */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #141820;
+      border-top: 1px solid #262c3a;
+      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .action-btn {
+      flex: 1;
+      max-width: 140px;
+      padding: 11px 6px;
+      border-radius: 12px;
+      border: 1px solid #2f384a;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .action-btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+
+    /* =========================================
+       SEKAT 7: FULL SCREEN RIWAYAT & KAS
+    ========================================= */
+    .full-page {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-app);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+    }
+    .full-page.open { display: flex; }
+
+    .page-topbar {
+      position: sticky;
+      top: 0;
+      background: #141820;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 36px 1fr 36px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-back {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid #2f384a;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-topbar-center { text-align: center; min-width: 0; }
+    .page-topbar h2 { font-size: 0.96rem; font-weight: 800; letter-spacing: 0.4px; }
+    .page-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 1px; }
+
+    .page-search {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.84rem;
+    }
+
+    .page-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .rekap-wrap { padding: 8px 12px 6px; background: var(--bg-app); border-bottom: 1px solid #1e2430; }
+    .rekap-bar-top { display: flex; gap: 6px; margin-bottom: 6px; }
+    .rekap-select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-surface); color: #fff; font-size: 0.74rem; }
+
+    .rekap-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; background: var(--bg-surface); border-radius: 8px; overflow: hidden; }
+    .rekap-table th, .rekap-table td { border: 1px solid var(--border); padding: 5px 8px; }
+    .rekap-table th { color: var(--text-muted); font-weight: 600; text-align: left; width: 50%; }
+    .rekap-table td { font-weight: 700; color: var(--lunas); text-align: right; }
+
+    .riwayat-list { display: flex; flex-direction: column; gap: 8px; }
+    .riwayat-item { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .riwayat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .riwayat-nama { font-size: 0.9rem; font-weight: 700; color: #fff; }
+    .riwayat-id { font-size: 0.72rem; color: var(--text-muted); margin-left: 4px; }
+    .riwayat-ratio { font-size: 0.82rem; font-weight: 800; color: var(--lunas); white-space: nowrap; }
+    .riwayat-bar-track { width: 100%; height: 7px; border-radius: 999px; background: #0b0d11; overflow: hidden; }
+    .riwayat-bar-fill { height: 100%; background: var(--lunas); border-radius: 999px; }
+
+    .kas-month-strip { display: flex; gap: 5px; overflow-x: auto; padding: 8px 12px; border-bottom: 1px solid #1e2430; scrollbar-width: none; }
+    .kas-month-strip::-webkit-scrollbar { display: none; }
+    .kas-m-btn { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-muted); font-size: 0.68rem; font-weight: 600; cursor: pointer; }
+    .kas-m-btn.active { background: var(--accent); color: #111; border-color: var(--accent); }
+
+    .kas-strip-1row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px; background: #12161d; border-bottom: 1px solid var(--border); font-size: 0.7rem; }
+    .kas-cell { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 5px 7px; display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0; }
+    .kas-cell span { color: var(--text-muted); font-size: 0.64rem; }
+    .kas-cell strong { font-size: 0.7rem; white-space: nowrap; }
+    .kas-masuk { color: var(--lunas); }
+    .kas-keluar { color: var(--belum); }
+    .kas-sisa { color: var(--accent); }
+
+    .kas-table { width: 100%; border-collapse: collapse; font-size: 0.7rem; background: var(--bg-surface); }
+    .kas-table th, .kas-table td { border: 1px solid var(--border); padding: 5px 6px; vertical-align: middle; }
+    .kas-table th { background: #141820; color: var(--text-muted); font-weight: 600; text-align: left; }
+    .kas-table td.num, .kas-table th.num { text-align: right; white-space: nowrap; }
+
+    .kas-form-bottom { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px; }
+    .kas-form-bottom h3 { font-size: 0.78rem; margin-bottom: 6px; }
+    .kas-row { display: grid; grid-template-columns: 92px 1fr; gap: 6px; margin-bottom: 6px; }
+    .kas-input, .kas-select { width: 100%; padding: 7px 8px; border-radius: 8px; border: 1px solid #334155; background: var(--bg-app); color: #fff; font-size: 0.78rem; }
+
+    /* =========================================
+       SEKAT 8: MODAL PIN
+    ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 360px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; text-align: center; }
+    .modal-box h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .modal-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: var(--bg-app); color: #fff; font-size: 1rem; text-align: center; margin: 10px 0; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== SEKAT HTML 1: PORTAL SCAN 1 KOTAK ===== -->
+  <section class="portal-gate open" id="portal-gate" aria-label="Portal Scan">
+    <div class="portal-box">
+      <h1 class="portal-title">Kartu Digital 2027</h1>
+      <p class="portal-sub">Dsun Plalangan Ds Prodo</p>
+
+      <div class="portal-scan-square">
+        <video id="portal-video" class="portal-video" autoplay muted playsinline></video>
+        <div class="portal-scan-placeholder" id="portal-placeholder">Memuat...</div>
+      </div>
+
+      <div class="portal-error" id="portal-error"></div>
+
+      <button type="button" class="portal-btn-main" id="btn-portal-scan" onclick="togglePortalScan()" disabled>
+        Scan
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== SEKAT HTML 2: HALAMAN KARTU ===== -->
+  <header class="app-header">
+    <h1 class="app-title">KARTU DIGITAL 2027</h1>
+    <p class="app-subtitle" id="sync-status">Dsun.Plalangan Ds.Prodo</p>
+  </header>
+
+  <section class="profile-wrap">
+    <div class="profile-card">
+      <div>
+        <div class="profile-nama" id="profil-nama">-</div>
+        <div class="profile-id" id="profil-id">ID: -</div>
+      </div>
+      <div class="profile-nominal-box">
+        <div class="profile-nominal-label">Nominal / Bln</div>
+        <div class="profile-nominal" id="profil-nominal">Rp 0</div>
+      </div>
+      <div class="progress-area">
+        <div class="progress-meta">
+          <span>Progress Pembayaran</span>
+          <span class="progress-count" id="profil-progress-text">0/12</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="profil-progress-bar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="month-pills" id="month-pills"></nav>
+
+  <main class="swiper-section">
+    <div class="swiper" id="card-swiper">
+      <div class="swiper-wrapper" id="card-wrapper"></div>
+    </div>
+  </main>
+
+  <div class="bottom-bar">
+    <button type="button" class="action-btn primary" onclick="bukaPortal()">Ganti ID / QR</button>
+    <button type="button" class="action-btn" onclick="bukaRiwayat()">Riwayat</button>
+    <button type="button" class="action-btn" onclick="bukaKas()">Kas</button>
+  </div>
+
+  <!-- ===== SEKAT HTML 3: MODAL PIN ===== -->
+  <div class="modal-backdrop" id="modal-pin">
+    <div class="modal-box">
+      <h3 id="pin-title">Konfirmasi</h3>
+      <p id="pin-label" style="font-size:0.82rem;color:#94a3b8;">Masukkan PIN Admin</p>
+      <input type="password" inputmode="numeric" id="input-pin" class="modal-input" placeholder="PIN">
+      <div id="pin-error" style="font-size:0.78rem;color:#ef4444;"></div>
+      <div class="modal-actions">
+        <button type="button" class="action-btn" onclick="tutupModal('modal-pin')">Batal</button>
+        <button type="button" class="action-btn primary" id="btn-simpan-pin" onclick="konfirmasiPin()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SEKAT HTML 4: FULL SCREEN RIWAYAT ===== -->
+  <section class="full-page" id="page-riwayat" aria-label="Riwayat Warga 2027">
+    <div class="page-topbar">
+      <button type="button" class="icon-back" onclick="tutupPage('page-riwayat')" aria-label="Kembali">←</button>
+      <div class="page-topbar-center">
+        <h2>RIWAYAT WARGA 2027</h2>
+        <p id="riwayat-ringkas" class="page-sub"></p>
+      </div>
+      <span></span>
+    </div>
+
+    <div class="rekap-wrap">
+      <div class="rekap-bar-top">
+        <select id="riwayat-bulan-select" class="rekap-select" onchange="renderPendapatanRiwayat()"></select>
+        <input type="text" id="riwayat-search" class="page-search" style="padding:6px 9px;font-size:0.78rem;"
+               placeholder="Cari nama / ID..." oninput="renderDaftarRiwayat()">
+      </div>
+      <table class="rekap-table">
+        <thead>
+          <tr>
+            <th id="th-rekap-bulan">Lunas Bulan Ini</th>
+            <th>Lunas Global (12 Bln)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="td-rekap-bulan">Rp 0</td>
+            <td id="td-rekap-global">Rp 0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-scroll">
+      <div class="riwayat-list" id="riwayat-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== SEKAT HTML 5: FULL SCREEN KAS / ANGGARAN ===== -->
+  <section class="full-page" id="page-kas" aria-label="Kas dan Anggaran">
+    <div class="page-topbar">
+      <button type="button" class="icon-back" onclick="tutupPage('page-kas')" aria-label="Kembali">←</button>
+      <div class="page-topbar-center">
+        <h2>KAS &amp; ANGGARAN</h2>
+        <p id="kas-bulan-label" class="page-sub">Semua Bulan</p>
+      </div>
+      <span></span>
+    </div>
+
+    <div class="kas-month-strip" id="kas-month-strip"></div>
+
+    <div class="kas-strip-1row">
+      <div class="kas-cell"><span>Masuk</span><strong class="kas-masuk" id="kas-total-masuk">Rp 0</strong></div>
+      <div class="kas-cell"><span>Keluar</span><strong class="kas-keluar" id="kas-total-keluar">Rp 0</strong></div>
+      <div class="kas-cell"><span>Sisa</span><strong class="kas-sisa" id="kas-total-sisa">Rp 0</strong></div>
+    </div>
+
+    <div class="page-scroll">
+      <table class="kas-table">
+        <thead>
+          <tr>
+            <th>Tgl</th>
+            <th>Keterangan</th>
+            <th class="num">Nominal</th>
+          </tr>
+        </thead>
+        <tbody id="kas-log-tbody"></tbody>
+      </table>
+
+      <div class="kas-form-bottom">
+        <h3>Input Kas Manual (PIN)</h3>
+        <div class="kas-row">
+          <select id="kas-jenis" class="kas-select">
+            <option value="keluar">Keluar</option>
+            <option value="masuk">Masuk</option>
+          </select>
+          <input type="number" id="kas-nominal" class="kas-input" placeholder="Nominal (Rp)">
+        </div>
+        <div style="margin-bottom:6px;">
+          <input type="text" id="kas-ket" class="kas-input" placeholder="Keterangan transaksi">
+        </div>
+        <button type="button" class="action-btn primary" style="max-width:none;width:100%;padding:8px;" onclick="mintaPinKas()">Simpan Manual</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* =========================================
+       SEKAT JS 1: KONFIGURASI API GS
+    ========================================= */
+    const API_URL = "https://script.google.com/macros/s/AKfycbwp4Sjep4VWLq9zwQExx1H0WyEuymwRTB3hDOFHBSvHYcfyXgIe6kYYSGEzsKcFijG2/exec";
+    const NAMA_BULAN = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    let DATA_WARGA = {};
+    let DATA_KAS = [];
+    let activeId = "";
+    let pendingAction = null;
+    let swiper = null;
+    let activeKasBulan = "all";
+
+    let scanStream = null;
+    let scanTimer = null;
+    let scanZxing = null;
+
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+    }
+
+    function hitungLunas(warga) {
+      return (warga.bulan || []).filter((b) => b.status === "LUNAS").length;
+    }
+
+    function setStatus(text) {
+      const el = document.getElementById("sync-status");
+      if (el) el.textContent = `Dsun.Plalangan Ds.Prodo • ${text}`;
+    }
+
+    async function apiGet(params) {
+      const qs = new URLSearchParams(params).toString();
+      const res = await fetch(`${API_URL}?${qs}`);
+      return res.json();
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function muatWarga() {
+      const btnScan = document.getElementById("btn-portal-scan");
+      const ph = document.getElementById("portal-placeholder");
+      setStatus("Sinkronisasi...");
+
+      try {
+        const json = await apiGet({ action: "all" });
+        if (!json.ok) throw new Error(json.error || "Gagal memuat warga");
+        DATA_WARGA = json.warga || {};
+        const total = Object.keys(DATA_WARGA).length;
+
+        if (total > 0) {
+          ph.textContent = "Membuka kamera...";
+          btnScan.disabled = false;
+          setStatus("Terhubung Sheets");
+          // AUTO-START KAMERA SAAT DATA SIAP
+          setTimeout(() => {
+            if (document.getElementById("portal-gate").classList.contains("open")) {
+              togglePortalScan();
+            }
+          }, 300);
+        } else {
+          ph.textContent = "Sheet Warga masih kosong";
+          setStatus("Sheet Warga kosong");
+        }
+      } catch (err) {
+        ph.textContent = "Gagal konek Google Sheets";
+        setStatus("Gagal konek GS");
+        console.error(err);
+      }
+    }
+
+    /* =========================================
+       SEKAT JS 2: PORTAL SCAN 1:1 & NAVIGASI
+    ========================================= */
+    function bukaPortal() {
+      document.getElementById("portal-error").textContent = "";
+      document.getElementById("portal-gate").classList.add("open");
+      // AUTO-START KAMERA SAAT TOMBOL "Ganti ID / QR" DIKLIK
+      setTimeout(() => {
+        if (!scanStream && !scanZxing) {
+          togglePortalScan();
+        }
+      }, 200);
+    }
+
+    function prosesHasilScan(raw) {
+      const id = String(raw || "").trim().toUpperCase();
+      const errEl = document.getElementById("portal-error");
+      if (!DATA_WARGA[id]) {
+        errEl.textContent = `ID "${id}" tidak ditemukan.`;
+        return;
+      }
+
+      stopPortalScan();
+      errEl.textContent = "";
+      activeId = id;
+      localStorage.setItem("kd2027_last_id", id);
+      document.getElementById("portal-gate").classList.remove("open");
+      renderAll(0);
+    }
+
+    async function togglePortalScan() {
+      const video = document.getElementById("portal-video");
+      const ph = document.getElementById("portal-placeholder");
+      const btn = document.getElementById("btn-portal-scan");
+      const errEl = document.getElementById("portal-error");
+
+      if (scanStream || scanZxing) {
+        stopPortalScan();
+        return;
+      }
+
+      errEl.textContent = "";
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 480 },
+            height: { ideal: 480 }
+          },
+          audio: false
+        });
+        video.srcObject = scanStream;
+        ph.classList.add("hide");
+        btn.textContent = "Stop Scan";
+
+        if ("BarcodeDetector" in window) {
+          const detector = new BarcodeDetector({
+            formats: ["qr_code", "code_128", "code_39", "ean_13"]
+          });
+          scanTimer = setInterval(async () => {
+            if (video.readyState < 2) return;
+            const codes = await detector.detect(video);
+            if (codes[0]?.rawValue) prosesHasilScan(codes[0].rawValue);
+          }, 500); // Jeda 500ms agar HP tidak berat
+        } else if (window.ZXing) {
+          scanZxing = new ZXing.BrowserMultiFormatReader();
+          scanZxing.decodeFromVideoElement(video, (result) => {
+            if (result?.getText) prosesHasilScan(result.getText());
+          });
+        } else {
+          errEl.textContent = "Browser tidak mendukung scanner.";
+        }
+      } catch (err) {
+        errEl.textContent = "Kamera tidak bisa dibuka: " + err.message;
+        stopPortalScan();
+      }
+    }
+
+    function stopPortalScan() {
+      if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+      if (scanZxing) { try { scanZxing.reset(); } catch (_) {} scanZxing = null; }
+      if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
+      const video = document.getElementById("portal-video");
+      const ph = document.getElementById("portal-placeholder");
+      const btn = document.getElementById("btn-portal-scan");
+      if (video) video.srcObject = null;
+      if (ph) { ph.textContent = "Menyiapkan kamera..."; ph.classList.remove("hide"); }
+      if (btn) btn.textContent = "Scan";
+    }
+    /* =========================================
+       SEKAT JS 3: RENDER PROFIL, KARTU & PIL
+    ========================================= */
+    function renderProfil(warga) {
+      const lunasCount = hitungLunas(warga);
+      const totalBulan = 12;
+      const persen = Math.round((lunasCount / totalBulan) * 100);
+
+      document.getElementById("profil-nama").textContent = warga.nama || "-";
+      document.getElementById("profil-id").textContent = `ID: ${activeId}`;
+      document.getElementById("profil-nominal").textContent = formatRupiah(warga.nominal);
+      document.getElementById("profil-progress-text").textContent = `${lunasCount}/${totalBulan}`;
+      document.getElementById("profil-progress-bar").style.width = `${persen}%`;
+    }
+
+    function renderAll(stayIndex = 0) {
+      const warga = DATA_WARGA[activeId];
+      if (!warga) return;
+      renderProfil(warga);
+
+      document.getElementById("month-pills").innerHTML = warga.bulan.map((b, idx) => `
+        <button type="button" class="pill-btn ${b.status === "LUNAS" ? "is-lunas" : ""} ${idx === stayIndex ? "active" : ""}"
+                onclick="lompatBulan(${idx})">
+          ${b.nama.slice(0, 3).toUpperCase()} ${b.status === "LUNAS" ? "✓" : ""}
+        </button>
+      `).join("");
+
+      document.getElementById("card-wrapper").innerHTML = warga.bulan.map((b, idx) => {
+        const bgClass = "bg-" + ((idx % 6) + 1);
+        const isLunas = b.status === "LUNAS";
+        return `
+          <div class="swiper-slide ${bgClass}">
+            <div class="card-top">
+              <small>BULAN ${String(idx + 1).padStart(2, "0")} / 12 • 2027</small>
+              <h2>${b.nama}</h2>
+            </div>
+            <div class="card-body">
+              <span class="badge-status ${isLunas ? "lunas" : "belum"}">${b.status}</span>
+              <div class="card-date">Status: ${isLunas ? (b.tanggal || "LUNAS") : "-"}</div>
+            </div>
+            <button type="button" class="btn-bayar" ${isLunas ? "disabled" : ""} onclick="mintaPinBayar(${idx})">
+              ${isLunas ? "Sudah Lunas ✓" : "Tandai Lunas"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      initSwiper(stayIndex);
+    }
+
+    function initSwiper(startIndex = 0) {
+      if (swiper) swiper.destroy(true, true);
+      swiper = new Swiper("#card-swiper", {
+        effect: "coverflow",
+        grabCursor: true,
+        centeredSlides: true,
+        slidesPerView: "auto",
+        initialSlide: startIndex,
+        loop: false,
+        speed: 300,
+        coverflowEffect: { rotate: 0, stretch: 0, depth: 85, modifier: 2.2, slideShadows: false },
+        on: {
+          slideChange: function () {
+            document.querySelectorAll(".pill-btn").forEach((el, i) => {
+              el.classList.toggle("active", i === this.activeIndex);
+            });
+          }
+        }
+      });
+    }
+
+    function lompatBulan(idx) {
+      if (swiper) swiper.slideTo(idx, 280);
+    }
+
+    /* =========================================
+       SEKAT JS 4: PIN & AKSI KE GS
+    ========================================= */
+    function bukaModalPin(judul, label) {
+      document.getElementById("pin-title").textContent = judul;
+      document.getElementById("pin-label").textContent = label;
+      document.getElementById("input-pin").value = "";
+      document.getElementById("pin-error").textContent = "";
+      bukaModal("modal-pin");
+    }
+
+    function mintaPinBayar(idx) {
+      pendingAction = { type: "bayar", index: idx };
+      const bulan = DATA_WARGA[activeId].bulan[idx].nama;
+      bukaModalPin("Konfirmasi Lunas", `Simpan ${bulan} 2027 untuk ${activeId}`);
+    }
+
+    function mintaPinKas() {
+      const jenis = document.getElementById("kas-jenis").value;
+      const nominal = Number(document.getElementById("kas-nominal").value);
+      const ket = document.getElementById("kas-ket").value.trim();
+
+      if (!nominal || nominal <= 0 || !ket) {
+        alert("Isi nominal dan keterangan terlebih dahulu.");
+        return;
+      }
+      pendingAction = { type: "kas", jenis, nominal, ket };
+      bukaModalPin("Konfirmasi Kas Manual", `Simpan ${jenis.toUpperCase()} ${formatRupiah(nominal)}`);
+    }
+
+    async function konfirmasiPin() {
+      const pin = document.getElementById("input-pin").value.trim();
+      if (!pin) {
+        document.getElementById("pin-error").textContent = "PIN wajib diisi!";
+        return;
+      }
+
+      const btn = document.getElementById("btn-simpan-pin");
+      btn.disabled = true;
+
+      try {
+        const now = new Date();
+        const today = now.toLocaleDateString("id-ID");
+
+        if (!pendingAction) return;
+
+        if (pendingAction.type === "open_kas") {
+          const json = await apiGet({ action: "kas", pin });
+          if (!json.ok) {
+            document.getElementById("pin-error").textContent = json.error || "PIN salah!";
+            return;
+          }
+          DATA_KAS = json.kas || [];
+          tutupModal("modal-pin");
+          renderKasMonthStrip();
+          renderKas();
+          document.getElementById("page-kas").classList.add("open");
+        } else if (pendingAction.type === "bayar") {
+          const json = await apiPost({
+            action: "bayar",
+            idRumah: activeId,
+            bulanIdx: pendingAction.index,
+            tanggal: today,
+            pin
+          });
+          if (!json.ok) {
+            document.getElementById("pin-error").textContent = json.error || "Gagal simpan";
+            return;
+          }
+          if (json.warga) DATA_WARGA = json.warga;
+          tutupModal("modal-pin");
+          renderAll(pendingAction.index);
+          if (document.getElementById("page-riwayat").classList.contains("open")) {
+            renderPendapatanRiwayat();
+            renderDaftarRiwayat();
+          }
+        } else if (pendingAction.type === "kas") {
+          const bulanTarget = activeKasBulan === "all" ? now.getMonth() : Number(activeKasBulan);
+          const json = await apiPost({
+            action: "tambah_kas",
+            bulanIdx: bulanTarget,
+            jenis: pendingAction.jenis,
+            ket: pendingAction.ket,
+            nominal: pendingAction.nominal,
+            tanggal: today,
+            pin
+          });
+          if (!json.ok) {
+            document.getElementById("pin-error").textContent = json.error || "Gagal simpan kas";
+            return;
+          }
+          DATA_KAS = json.kas || [];
+          document.getElementById("kas-nominal").value = "";
+          document.getElementById("kas-ket").value = "";
+          tutupModal("modal-pin");
+          renderKas();
+        }
+
+        pendingAction = null;
+      } catch (err) {
+        document.getElementById("pin-error").textContent = "Koneksi gagal: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* =========================================
+       SEKAT JS 5: RIWAYAT & KAS
+    ========================================= */
+    function bukaRiwayat() {
+      const sel = document.getElementById("riwayat-bulan-select");
+      if (sel && !sel.options.length) {
+        sel.innerHTML = NAMA_BULAN.map((b, i) => `<option value="${i}">${b}</option>`).join("");
+      }
+      if (sel) sel.value = String(swiper ? swiper.activeIndex : 0);
+      document.getElementById("riwayat-search").value = "";
+      renderPendapatanRiwayat();
+      renderDaftarRiwayat();
+      document.getElementById("page-riwayat").classList.add("open");
+    }
+
+    function renderPendapatanRiwayat() {
+      const sel = document.getElementById("riwayat-bulan-select");
+      const idx = sel ? Number(sel.value || 0) : 0;
+      let lunasBulan = 0;
+      let lunasGlobal = 0;
+
+      Object.values(DATA_WARGA).forEach((w) => {
+        const nom = Number(w.nominal || 0);
+        (w.bulan || []).forEach((b, i) => {
+          if (b.status === "LUNAS") {
+            lunasGlobal += nom;
+            if (i === idx) lunasBulan += nom;
+          }
+        });
+      });
+
+      document.getElementById("th-rekap-bulan").textContent = `Lunas ${NAMA_BULAN[idx]}`;
+      document.getElementById("td-rekap-bulan").textContent = formatRupiah(lunasBulan);
+      document.getElementById("td-rekap-global").textContent = formatRupiah(lunasGlobal);
+    }
+
+    function renderDaftarRiwayat() {
+      const q = document.getElementById("riwayat-search").value.trim().toLowerCase();
+      const entries = Object.entries(DATA_WARGA);
+      const totalLunasSemua = entries.reduce((sum, [, w]) => sum + hitungLunas(w), 0);
+
+      document.getElementById("riwayat-ringkas").textContent =
+        `Total Warga: ${entries.length} • Rekap Global: ${totalLunasSemua}/${entries.length * 12}`;
+
+      const filtered = entries.filter(([id, w]) =>
+        String(w.nama || "").toLowerCase().includes(q) || id.toLowerCase().includes(q)
+      );
+
+      document.getElementById("riwayat-list").innerHTML = filtered.length
+        ? filtered.map(([id, w]) => {
+            const lunas = hitungLunas(w);
+            const persen = Math.round((lunas / 12) * 100);
+            return `
+              <div class="riwayat-item">
+                <div class="riwayat-head">
+                  <div>
+                    <span class="riwayat-nama">${w.nama}</span>
+                    <span class="riwayat-id">(${id})</span>
+                  </div>
+                  <span class="riwayat-ratio">${lunas}/12</span>
+                </div>
+                <div class="riwayat-bar-track">
+                  <div class="riwayat-bar-fill" style="width:${persen}%"></div>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p style="text-align:center;color:#94a3b8;font-size:0.85rem;padding:20px 0;">Warga tidak ditemukan.</p>`;
+    }
+
+    function bukaKas() {
+      pendingAction = { type: "open_kas" };
+      bukaModalPin("Akses Kas & Anggaran", "Masukkan PIN Admin untuk membuka kas");
+    }
+
+    function renderKasMonthStrip() {
+      const strip = document.getElementById("kas-month-strip");
+      const items = [
+        `<button type="button" class="kas-m-btn ${activeKasBulan === "all" ? "active" : ""}" onclick="pilihBulanKas('all')">Semua</button>`
+      ];
+      NAMA_BULAN.forEach((b, i) => {
+        items.push(`<button type="button" class="kas-m-btn ${activeKasBulan === i ? "active" : ""}" onclick="pilihBulanKas(${i})">${b.slice(0, 3)}</button>`);
+      });
+      strip.innerHTML = items.join("");
+    }
+
+    function pilihBulanKas(val) {
+      activeKasBulan = val;
+      renderKasMonthStrip();
+      renderKas();
+    }
+
+    function renderKas() {
+      const rows = activeKasBulan === "all"
+        ? DATA_KAS
+        : DATA_KAS.filter((t) => Number(t.bulanIdx) === Number(activeKasBulan));
+
+      document.getElementById("kas-bulan-label").textContent = activeKasBulan === "all"
+        ? "Semua Bulan"
+        : `Bulan ${NAMA_BULAN[Number(activeKasBulan)]} 2027`;
+
+      const masuk = rows.filter((t) => t.jenis === "masuk").reduce((s, t) => s + Number(t.nominal || 0), 0);
+      const keluar = rows.filter((t) => t.jenis === "keluar").reduce((s, t) => s + Number(t.nominal || 0), 0);
+
+      document.getElementById("kas-total-masuk").textContent = formatRupiah(masuk);
+      document.getElementById("kas-total-keluar").textContent = formatRupiah(keluar);
+      document.getElementById("kas-total-sisa").textContent = formatRupiah(masuk - keluar);
+
+      document.getElementById("kas-log-tbody").innerHTML = rows.length
+        ? rows.map((t) => `
+            <tr>
+              <td>${String(t.tanggal || "").slice(0, 5)}</td>
+              <td>${t.ket}</td>
+              <td class="num ${t.jenis === "masuk" ? "kas-masuk" : "kas-keluar"}">${t.jenis === "masuk" ? "+" : "-"} ${formatRupiah(t.nominal)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="3" style="text-align:center;color:#94a3b8;padding:12px;">Tidak ada catatan di bulan ini.</td></tr>`;
+    }
+
+    function tutupPage(id) { document.getElementById(id).classList.remove("open"); }
+    function bukaModal(id) { document.getElementById(id).classList.add("open"); }
+    function tutupModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    window.addEventListener("DOMContentLoaded", muatWarga);
+  </script>
+</body>
+</html>
