@@ -942,20 +942,32 @@
             // [SEKAT TAB 3] TAB VOUCHER
             // ====================================================================
             else if (tabName === 'voucher') {
-                let voucherRowsHTML = (!activeUserData.vouchers || activeUserData.vouchers.length === 0) 
+                const voucherTerpakai = JSON.parse(localStorage.getItem('plalangan_voucher_terpakai') || '[]');
+
+                let voucherRowsHTML = (!activeUserData.vouchers || activeUserData.vouchers.length === 0)
                     ? `<div class="py-4 text-center text-[11px] text-slate-400 bg-white rounded-xl border border-slate-100 shadow-sm">Belum ada kode voucher aktif.</div>`
-                    : activeUserData.vouchers.map((v) => `
-                        <div class="p-2.5 flex justify-between items-center text-xs bg-white rounded-xl border border-slate-100 shadow-sm">
-                            <div class="space-y-0.5">
-                                <span class="font-mono font-black text-xs text-blue-600 tracking-wider block">${v.kode}</span>
-                                <span class="text-[9px] text-slate-400 font-medium">Status: <strong class="text-emerald-600">${v.status || 'Aktif'}</strong></span>
+                    : activeUserData.vouchers.map((v) => {
+                        const sudahDipakai = voucherTerpakai.includes(v.kode) || (v.status || '').toLowerCase() === 'terpakai';
+                        return `
+                            <div class="p-2.5 flex justify-between items-center text-xs bg-white rounded-xl border border-slate-100 shadow-sm ${sudahDipakai ? 'opacity-65' : ''}">
+                                <div class="space-y-0.5">
+                                    <span class="font-mono font-black text-xs ${sudahDipakai ? 'text-slate-400 line-through' : 'text-blue-600'} tracking-wider block">${v.kode}</span>
+                                    <span class="text-[9px] text-slate-400 font-medium">Status: <strong class="${sudahDipakai ? 'text-rose-500' : 'text-emerald-600'}">${sudahDipakai ? 'Terpakai' : (v.status || 'Aktif')}</strong></span>
+                                </div>
+                                ${sudahDipakai ? `
+                                    <span class="bg-slate-100 text-slate-400 font-bold text-[9px] px-2.5 py-1 rounded-lg border border-slate-200 flex items-center space-x-1">
+                                        <i class="fa-solid fa-check text-[9px]"></i>
+                                        <span>Terpakai</span>
+                                    </span>
+                                ` : `
+                                    <button onclick="salinVoucher('${v.kode}', true)" class="bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold text-[9px] px-2.5 py-1 rounded-lg border border-blue-200 transition-all flex items-center space-x-1 active:scale-95">
+                                        <i class="fa-regular fa-copy text-[9px]"></i>
+                                        <span>Salin</span>
+                                    </button>
+                                `}
                             </div>
-                            <button onclick="salinVoucher('${v.kode}')" class="bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold text-[9px] px-2.5 py-1 rounded-lg border border-blue-200 transition-all flex items-center space-x-1 active:scale-95">
-                                <i class="fa-regular fa-copy text-[9px]"></i>
-                                <span>Salin</span>
-                            </button>
-                        </div>
-                    `).join('');
+                        `;
+                    }).join('');
 
                 mainContent.innerHTML = `
                     <div class="space-y-3 pt-1 pb-6">
@@ -1917,9 +1929,19 @@
             window.location.reload();
         }
 
-        function salinVoucher(kode) {
+        function salinVoucher(kode, tandaiTerpakai = false) {
             navigator.clipboard.writeText(kode).then(() => {
-                alert("Kode voucher " + kode + " berhasil disalin!");
+                if (tandaiTerpakai) {
+                    const list = JSON.parse(localStorage.getItem('plalangan_voucher_terpakai') || '[]');
+                    if (!list.includes(kode)) {
+                        list.push(kode);
+                        localStorage.setItem('plalangan_voucher_terpakai', JSON.stringify(list));
+                    }
+                    alert("Kode voucher " + kode + " berhasil disalin & ditandai Terpakai!");
+                    switchTab('voucher');
+                } else {
+                    alert("Kode " + kode + " berhasil disalin!");
+                }
             });
         }
 
