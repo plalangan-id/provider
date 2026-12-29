@@ -381,7 +381,7 @@
                     <span class="text-amber-500">PLALANGAN</span><span class="text-blue-600">.NET</span>
                 </h3>
                 <p class="text-[9.5px] text-slate-500 font-medium tracking-widest uppercase mt-1.5">
-                    Bukti Pembayaran Resmi
+                    Bukti Pembayaran
                 </p>
                 <!--<div class="mt-2.5">
                     <table class="mx-auto border-collapse">
@@ -1256,9 +1256,14 @@
                 mainContent.innerHTML = `
                     <div class="space-y-4 pt-2 pb-12">
                         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex items-center space-x-4">
-                            <div class="w-14 h-14 icon-3d-purple rounded-2xl flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-user text-2xl drop-shadow-md"></i>
+                            <div onclick="document.getElementById('input-foto-profil').click()" title="Ganti Foto Profil" class="relative w-14 h-14 icon-3d-purple rounded-2xl flex items-center justify-center shrink-0 overflow-hidden cursor-pointer active:scale-95 transition-transform">
+                                <img id="img-profil-akun" class="w-full h-full object-cover hidden" alt="Foto Profil">
+                                <i id="icon-profil-akun" class="fa-solid fa-user text-2xl drop-shadow-md"></i>
+                                <span class="absolute bottom-0 right-0 w-5 h-5 bg-blue-600 text-white rounded-tl-lg flex items-center justify-center text-[9px] border-t border-l border-white/40">
+                                    <i class="fa-solid fa-camera"></i>
+                                </span>
                             </div>
+                            <input type="file" id="input-foto-profil" accept="image/*" class="hidden" onchange="simpanFotoProfil(event)">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center space-x-2">
                                     <h3 class="text-base font-extrabold text-slate-800 truncate">${activeUserData.nama}</h3>
@@ -1854,12 +1859,12 @@
                     </div>
 
                     <!-- 2 TAB SWITCHER: KIRI (IURAN WIFI) | KANAN (IURAN KAMPUNG) -->
-                    <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
-                        <button onclick="renderHalamanKartuIuran('wifi')" class="py-1.5 text-[10px] font-extrabold rounded-lg transition-all flex items-center justify-center space-x-1.5 ${tabAktif === 'wifi' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
+                    <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-xl border border-slate-300/60">
+                        <button onclick="renderHalamanKartuIuran('wifi')" class="py-1.5 text-[10px] font-extrabold rounded-lg transition-all flex items-center justify-center space-x-1.5 ${tabAktif === 'wifi' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'}">
                             <i class="fa-solid fa-wifi text-[10px]"></i>
                             <span>Iuran Wifi</span>
                         </button>
-                        <button onclick="renderHalamanKartuIuran('kampung')" class="py-1.5 text-[10px] font-extrabold rounded-lg transition-all flex items-center justify-center space-x-1.5 ${tabAktif === 'kampung' ? 'bg-white text-emerald-600 shadow-xs' : 'text-slate-500 hover:text-slate-700'}">
+                        <button onclick="renderHalamanKartuIuran('kampung')" class="py-1.5 text-[10px] font-extrabold rounded-lg transition-all flex items-center justify-center space-x-1.5 ${tabAktif === 'kampung' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'}">
                             <i class="fa-solid fa-hand-holding-dollar text-[10px]"></i>
                             <span>Iuran Kampung</span>
                         </button>
@@ -2068,10 +2073,7 @@
                         list.push(kode);
                         localStorage.setItem('plalangan_voucher_terpakai', JSON.stringify(list));
                     }
-                    alert("Kode voucher " + kode + " berhasil disalin & ditandai Terpakai!");
                     switchTab('voucher');
-                } else {
-                    alert("Kode " + kode + " berhasil disalin!");
                 }
             });
         }
