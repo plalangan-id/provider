@@ -61,30 +61,24 @@
             box-shadow: 0 10px 15px -3px rgba(6, 182, 212, 0.4);
         }
 
-        /* === CSS 3D STACKING CARD LIST EFFECT (FIXED HEIGHT) === */
-        .stack-3d-wrapper {
-            perspective: 900px;
+        /* === LIST MEMBER RINGAN (PENGGANTI 3D STACK) === */
+        .member-list-wrapper {
             display: flex;
             flex-direction: column;
             gap: 10px;
-            height: calc(100vh - 210px); /* tinggi dikunci agar body luar tidak ikut memanjang */
+            max-height: calc(100vh - 210px);
             overflow-y: auto;
             padding-bottom: 80px;
         }
-        .stack-3d-card {
-            position: sticky;
-            top: 8px; /* tetap di atas agar tidak menambah space kosong ke bawah */
+        .member-list-card {
             background: #ffffff;
-            border-radius: 20px;
+            border-radius: 18px;
             border: 1px solid #e2e8f0;
-            box-shadow: 0 -6px 16px rgba(15, 23, 42, 0.05), 0 12px 24px -6px rgba(15, 23, 42, 0.12);
-            transform-origin: center top;
-            transition: transform 0.15s ease-out, opacity 0.15s ease-out, box-shadow 0.2s ease;
-            will-change: transform, opacity;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .stack-3d-card:hover {
-            transform: translateY(-2px) scale(1.01);
-            box-shadow: 0 14px 24px -6px rgba(37, 99, 235, 0.14);
+        .member-list-card:active {
+            transform: scale(0.985);
         }
 
         /* === MODE GELAP (SINKRON DENGAN HALAMAN MEMBER) === */
@@ -98,7 +92,7 @@
             border-color: rgba(56, 189, 248, 0.15) !important;
         }
         #app-container.dark-mode .bg-white,
-        #app-container.dark-mode .stack-3d-card {
+        #app-container.dark-mode .member-list-card {
             background-color: rgba(30, 41, 59, 0.85) !important;
             border-color: rgba(148, 163, 184, 0.15) !important;
             color: #f8fafc !important;
@@ -167,20 +161,30 @@
             <div class="w-72 h-72 bg-amber-500/15 rounded-full blur-3xl absolute -bottom-16 -right-16 pointer-events-none"></div>
 
             <div class="w-full max-w-sm bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-7 shadow-2xl relative z-10">
-                <div class="text-center mb-7">
-                    <div class="w-20 h-20 icon-member-yellow rounded-3xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                        <i class="fa-solid fa-key text-3xl text-white drop-shadow-md"></i>
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 icon-member-yellow rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                        <i class="fa-solid fa-shield-halved text-2xl text-white drop-shadow-md"></i>
                     </div>
-                    <h2 class="text-2xl font-extrabold text-white tracking-tight">AKSES OTORITAS</h2>
-                    <p class="text-xs text-slate-400 mt-1">Masukkan Kunci Khusus / PIN Admin</p>
+                    <h2 class="text-xl font-extrabold tracking-tight">
+                        <span class="text-amber-400">PLALANGAN</span><span class="text-blue-500">.NET</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400 mt-1 font-medium">Portal Admin • Masukkan PIN Akses</p>
                 </div>
+
                 <div class="w-full space-y-4">
-                    <div>
-                        <label class="text-xs font-semibold text-slate-300 block mb-1.5">PIN Khusus Admin</label>
-                        <input type="password" id="input-admin-pin" placeholder="••••••••" class="w-full border border-white/15 rounded-2xl px-4 py-3.5 text-sm focus:outline-none focus:border-amber-400 tracking-widest text-center text-lg font-bold bg-slate-900/70 text-white placeholder-slate-500">
+                    <div class="relative">
+                        <label class="text-[11px] font-semibold text-slate-300 block mb-1.5">PIN Khusus Admin</label>
+                        <input type="password" inputmode="numeric" id="input-admin-pin" placeholder="••••••••"
+                            onkeydown="if(event.key==='Enter') prosesLoginAdmin()"
+                            class="w-full border border-white/15 rounded-2xl px-4 py-3.5 pr-11 text-lg focus:outline-none focus:border-amber-400 tracking-[0.3em] text-center font-bold bg-slate-900/70 text-white placeholder-slate-500">
+                        <button type="button" onclick="const inp=document.getElementById('input-admin-pin'); const ic=this.querySelector('i'); if(inp.type==='password'){inp.type='text'; ic.className='fa-solid fa-eye-slash';}else{inp.type='password'; ic.className='fa-solid fa-eye';}"
+                            class="absolute right-3.5 bottom-3.5 text-slate-400 hover:text-amber-400 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </button>
                     </div>
-                    <button onclick="prosesLoginAdmin()" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-2xl py-3.5 text-sm shadow-lg shadow-blue-900/40 transition-all active:scale-95">MASUK DASHBOARD ADMIN</button>
-                    <p id="msg-admin-error" class="text-xs text-rose-400 text-center hidden font-medium"></p>
+                    <button type="button" onclick="prosesLoginAdmin()" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-2xl py-3.5 text-sm shadow-lg shadow-blue-900/40 transition-all active:scale-95">
+                        MASUK PANEL ADMIN
+                    </button>
                 </div>
             </div>
         </div>
@@ -427,17 +431,54 @@
                 </button>
             </div>
         </div>
-    </div> <!-- <-- Tambahkan </div> ini -->
+    </div>
+
+    <!-- TOAST NOTIFIKASI PENGGANTI ALERT() -->
+    <div id="toast-admin" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] hidden items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 opacity-0 pointer-events-none max-w-[90%]">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-sm shrink-0"></i>
+        <span id="toast-text" class="truncate"></span>
+    </div>
 
     <!-- LOGIKA JAVASCRIPT ADMIN -->
     <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbzfVhCwCYmkbplEYuDl_xIW1ENDuKZa6yDvZl3iNd7UZOHG8pYemI61F5YkSbG4mKHD/exec";
+        const API_URL = "https://script.google.com/macros/s/AKfycbz13O7ZmT8qyL4rkQ8zccx9Nk7_VnHpfUoyrN0jLB0o3EwEK7Hn6CJxqhdTyKXkBlh2/exec";
         const PIN_ADMIN_RAHASIA = "25121987";
 
         let selectedJenisTrans = "MASUK";
         let targetVoucherUser = { idUser: '', nama: '' };
         let activeSubTabPesanan = "Listrik";
         window.activeTabKeuangan = 'dompet';
+
+        function showToast(pesan, tipe = 'success') {
+            const toast = document.getElementById('toast-admin');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-text');
+            if (!toast || !text) return;
+
+            clearTimeout(window._toastTimer);
+            clearTimeout(window._toastHideTimer);
+
+            text.innerText = pesan;
+            if (tipe === 'error') {
+                toast.className = "fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 bg-rose-600 max-w-[90%]";
+                if (icon) icon.className = "fa-solid fa-circle-exclamation text-sm shrink-0";
+            } else if (tipe === 'warning') {
+                toast.className = "fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 bg-amber-500 max-w-[90%]";
+                if (icon) icon.className = "fa-solid fa-triangle-exclamation text-sm shrink-0";
+            } else {
+                toast.className = "fixed bottom-24 left-1/2 -translate-x-1/2 z-[150] flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-xl transition-all duration-300 bg-emerald-600 max-w-[90%]";
+                if (icon) icon.className = "fa-solid fa-circle-check text-sm shrink-0";
+            }
+
+            toast.classList.remove('hidden', 'opacity-0');
+
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+                window._toastHideTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 2500);
+        }
 
         let dbAdminState = {
             totalMember: 0,
@@ -484,14 +525,15 @@
 
         function prosesLoginAdmin() {
             const pinInput = document.getElementById('input-admin-pin').value.trim();
-            const errorMsg = document.getElementById('msg-admin-error');
+            if (!pinInput) return showToast("Masukkan PIN Admin terlebih dahulu!", "warning");
 
             if (pinInput === PIN_ADMIN_RAHASIA) {
                 localStorage.setItem('app_role', 'admin');
+                showToast("Login berhasil!", "success");
                 masukDashboardAdmin();
             } else {
-                errorMsg.innerText = "PIN Khusus Admin Salah!";
-                errorMsg.classList.remove('hidden');
+                showToast("PIN Admin salah!", "error");
+                document.getElementById('input-admin-pin').value = "";
             }
         }
 
@@ -784,9 +826,9 @@
                             </div>
                             <span class="text-[9px] text-slate-400 font-semibold">*Klik nama = voucher | Lunas = struk</span>
                         </div>
-                        <div class="stack-3d-wrapper max-h-[calc(100vh-210px)] overflow-y-auto px-1 pt-1 custom-scrollbar">
-                            ${dbAdminState.listPelanggan.map((p, idx) => `
-                                <div class="stack-3d-card p-3.5 flex justify-between items-center text-xs" style="--stack-i: ${idx % 5}; z-index: ${idx + 1};">
+                        <div class="member-list-wrapper px-1 pt-1 custom-scrollbar">
+                            ${dbAdminState.listPelanggan.map(p => `
+                                <div class="member-list-card p-3.5 flex justify-between items-center text-xs">
                                     <div onclick="bukaModalVoucher('${p.idUser}', '${p.nama}')" class="min-w-0 flex-1 pr-2 cursor-pointer">
                                         <div class="flex items-center space-x-2">
                                             <p class="font-bold text-slate-800 uppercase truncate">${p.nama}</p>
@@ -861,7 +903,7 @@
                 let rawTabungan = Number(dbAdminState.tabunganUtama || 0);
 
                 let saldoOperasionalTampil = rawSaldo; 
-                if (totalIuranMasuk > 0 && blnAktifNum === (skrg.getMonth() + 1)) {
+                if (totalIuranMasuk > 0 && blnAktifNum === (skrg.getMonth() + 1) && thnAktifNum === skrg.getFullYear()) {
                     saldoOperasionalTampil = totalIuranMasuk - pengeluaranBulanPilihan;
                 }
 
@@ -953,9 +995,9 @@
                                 </span>
                             </div>
                             
-                            <!-- DROPDOWN FILTER BULAN -->
+                            <!-- DROPDOWN FILTER BULAN & TAHUN -->
                             <div class="flex items-center space-x-1.5">
-                                <select onchange="gantiBulanRiwayat(this.value)" class="bg-white border border-slate-200 text-slate-700 text-[10px] font-bold rounded-xl px-2.5 py-1 focus:outline-none focus:border-emerald-500 shadow-2xs cursor-pointer">
+                                <select onchange="gantiBulanRiwayat(this.value)" class="bg-white border border-slate-200 text-slate-700 text-[10px] font-bold rounded-xl px-2 py-1 focus:outline-none focus:border-emerald-500 shadow-2xs cursor-pointer">
                                     <option value="01" ${window.selectedBulanFilter === '01' ? 'selected' : ''}>Januari</option>
                                     <option value="02" ${window.selectedBulanFilter === '02' ? 'selected' : ''}>Februari</option>
                                     <option value="03" ${window.selectedBulanFilter === '03' ? 'selected' : ''}>Maret</option>
@@ -968,6 +1010,14 @@
                                     <option value="10" ${window.selectedBulanFilter === '10' ? 'selected' : ''}>Oktober</option>
                                     <option value="11" ${window.selectedBulanFilter === '11' ? 'selected' : ''}>November</option>
                                     <option value="12" ${window.selectedBulanFilter === '12' ? 'selected' : ''}>Desember</option>
+                                </select>
+                                <select onchange="gantiTahunRiwayat(this.value)" class="bg-white border border-slate-200 text-slate-700 text-[10px] font-bold rounded-xl px-2 py-1 focus:outline-none focus:border-emerald-500 shadow-2xs cursor-pointer">
+                                    <option value="2026" ${String(window.selectedTahunFilter) === '2026' ? 'selected' : ''}>2026</option>
+                                    <option value="2027" ${String(window.selectedTahunFilter) === '2027' ? 'selected' : ''}>2027</option>
+                                    <option value="2028" ${String(window.selectedTahunFilter) === '2028' ? 'selected' : ''}>2028</option>
+                                    <option value="2029" ${String(window.selectedTahunFilter) === '2029' ? 'selected' : ''}>2029</option>
+                                    <option value="2030" ${String(window.selectedTahunFilter) === '2030' ? 'selected' : ''}>2030</option>
+                                    <option value="2031" ${String(window.selectedTahunFilter) === '2031' ? 'selected' : ''}>2031</option>
                                 </select>
                             </div>
                         </div>
@@ -1015,7 +1065,7 @@
                     `).join('');
 
                 mainContent.innerHTML = `
-                    <div class="space-y-3 pt-30 pb-12">
+                    <div class="space-y-3 pt-2 pb-12">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center space-x-2">
                                 <div class="w-1.5 h-4 bg-orange-500 rounded-full"></div>
@@ -1070,16 +1120,16 @@
                 .then(res => res.json())
                 .then(res => {
                     if (res.success) {
-                        alert("Pesanan berhasil diselesaikan!");
+                        showToast("Pesanan berhasil diselesaikan!", "success");
                         muatDataOtomatisAdmin();
                     } else {
-                        alert("Gagal memproses pesanan: " + res.message);
+                        showToast("Gagal: " + (res.message || "Terjadi kesalahan"), "error");
                         btn.disabled = false;
                         btn.innerText = "Selesaikan";
                     }
                 })
-                .catch(err => {
-                    alert("Terjadi gangguan koneksi internet.");
+                .catch(() => {
+                    showToast("Gangguan koneksi internet.", "error");
                     btn.disabled = false;
                     btn.innerText = "Selesaikan";
                 });
@@ -1087,6 +1137,7 @@
 
         function eksekusiBayarAdmin(idUser, nama, btnElem) {
             if (!btnElem) return;
+            const teksAsli = btnElem.innerHTML;
             btnElem.disabled = true;
             btnElem.innerHTML = `<span>Proses...</span>`;
 
@@ -1094,23 +1145,42 @@
                 .then(res => res.json())
                 .then(res => {
                     if (res.success) {
-                        alert(`Pembayaran atas nama ${nama} LUNAS!`);
+                        showToast(`Pembayaran ${nama} LUNAS!`, "success");
                         muatDataOtomatisAdmin();
                     } else {
-                        alert("Gagal: " + res.message);
+                        showToast("Gagal: " + (res.message || "Terjadi kesalahan"), "error");
+                        btnElem.disabled = false;
+                        btnElem.innerHTML = teksAsli;
                     }
+                })
+                .catch(() => {
+                    showToast("Gagal terhubung ke server.", "error");
+                    btnElem.disabled = false;
+                    btnElem.innerHTML = teksAsli;
                 });
         }
 
         function prosesKonfirmasiIuranAdmin(idUser, jenis, btn) {
+            const teksAsli = btn.innerText;
             btn.disabled = true;
+            btn.innerText = "...";
+
             fetch(`${API_URL}?action=KONFIRMASI_IURAN_LUNAS&id=${idUser}&jenis=${encodeURIComponent(jenis)}`)
                 .then(res => res.json())
                 .then(res => {
-                    if(res.success) {
-                        alert(`Pelunasan ${jenis} LUNAS!`);
+                    if (res.success) {
+                        showToast(`Pelunasan ${jenis} LUNAS!`, "success");
                         muatDataOtomatisAdmin();
+                    } else {
+                        showToast("Gagal memproses iuran.", "error");
+                        btn.disabled = false;
+                        btn.innerText = teksAsli;
                     }
+                })
+                .catch(() => {
+                    showToast("Gangguan koneksi internet.", "error");
+                    btn.disabled = false;
+                    btn.innerText = teksAsli;
                 });
         }
 
@@ -1128,7 +1198,11 @@
 
         function simpanVoucherAdmin() {
             const kodeVch = document.getElementById('input-kode-voucher').value.trim();
-            if (!kodeVch) return alert("Harap masukkan kode voucher!");
+            if (!kodeVch) return showToast("Harap masukkan kode voucher!", "warning");
+
+            const btn = document.getElementById('btn-simpan-vch');
+            btn.disabled = true;
+            btn.innerText = "Menyimpan...";
 
             fetch(API_URL, {
                 method: 'POST',
@@ -1141,9 +1215,16 @@
             .then(res => res.json())
             .then(res => {
                 if (res.success) {
-                    alert("Voucher berhasil ditambahkan!");
+                    showToast("Voucher berhasil ditambahkan!", "success");
                     tutupModalVoucher();
+                } else {
+                    showToast("Gagal menambahkan voucher.", "error");
                 }
+            })
+            .catch(() => showToast("Gangguan koneksi internet.", "error"))
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerText = "Simpan Voucher";
             });
         }
 
@@ -1183,7 +1264,11 @@
             const ket = document.getElementById('input-trans-ket').value.trim();
             const nominal = Number(document.getElementById('input-trans-nominal').value) || 0;
 
-            if (!ket || nominal <= 0) return alert("Isi keterangan & nominal dengan benar!");
+            if (!ket || nominal <= 0) return showToast("Isi keterangan & nominal dengan benar!", "warning");
+
+            const btn = document.getElementById('btn-simpan-trans');
+            btn.disabled = true;
+            btn.innerText = "Menyimpan...";
 
             fetch(API_URL, {
                 method: 'POST',
@@ -1198,46 +1283,31 @@
             .then(res => res.json())
             .then(res => {
                 if (res.success) {
-                    alert("Transaksi berhasil dicatat!");
+                    showToast("Transaksi berhasil dicatat!", "success");
                     tutupModalTabungan();
                     muatDataOtomatisAdmin();
+                } else {
+                    showToast("Gagal mencatat transaksi.", "error");
                 }
+            })
+            .catch(() => showToast("Gangguan koneksi internet.", "error"))
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerText = "Simpan";
             });
         }
 
         // ====================================================================
-        // FUNGSI GANTI BULAN RIWAYAT (TARUH DI SINI)
+        // FUNGSI GANTI BULAN & TAHUN RIWAYAT
         // ====================================================================
         function gantiBulanRiwayat(bulanVal) {
             window.selectedBulanFilter = bulanVal;
             switchTabAdmin('tabungan');
         }
 
-        function aktifkanEfek3DStack(container) {
-            if (!container) return;
-            const cards = Array.from(container.querySelectorAll('.stack-3d-card'));
-            const update = () => {
-                const cTop = container.getBoundingClientRect().top;
-                cards.forEach((card, i) => {
-                    const nextCard = cards[i + 1];
-                    if (!nextCard) return;
-                    const dist = nextCard.getBoundingClientRect().top - cTop;
-                    const cardH = card.offsetHeight || 70;
-                    if (dist < cardH + 20) {
-                        const progress = Math.max(0, Math.min(1, 1 - (dist / (cardH + 20))));
-                        const scale = 1 - progress * 0.08;
-                        const rotateX = progress * 12;
-                        const brightness = 1 - progress * 0.12;
-                        card.style.transform = `scale(${scale.toFixed(3)}) rotateX(${rotateX.toFixed(1)}deg)`;
-                        card.style.filter = `brightness(${brightness.toFixed(2)})`;
-                    } else {
-                        card.style.transform = 'scale(1) rotateX(0deg)';
-                        card.style.filter = 'brightness(1)';
-                    }
-                });
-            };
-            container.addEventListener('scroll', update, { passive: true });
-            update();
+        function gantiTahunRiwayat(tahunVal) {
+            window.selectedTahunFilter = tahunVal;
+            switchTabAdmin('tabungan');
         }
 
         // ------------------------------------------------------------------------
@@ -1270,13 +1340,13 @@
 
         function downloadStrukDigital() {
             if (typeof html2canvas === 'undefined') {
-                alert('Library html2canvas belum termuat. Cek koneksi internet lalu refresh halaman.');
+                showToast('Library html2canvas belum termuat. Cek koneksi lalu refresh.', 'error');
                 return;
             }
             const areaStruk = document.getElementById('area-struk-digital');
             const tombolAksi = document.getElementById('aksi-struk-btn');
             if (!areaStruk) {
-                alert('Elemen struk tidak ditemukan.');
+                showToast('Elemen struk tidak ditemukan.', 'error');
                 return;
             }
 
@@ -1301,7 +1371,7 @@
                 document.body.removeChild(link);
             }).catch(err => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
-                alert('Gagal mengunduh gambar struk: ' + (err.message || err));
+                showToast('Gagal mengunduh gambar struk: ' + (err.message || err), 'error');
             });
         }
 
@@ -1361,7 +1431,7 @@
                 }, 'image/png');
             }).catch(err => {
                 if (tombolAksi) tombolAksi.style.display = 'flex';
-                alert('Gagal menyiapkan gambar: ' + (err.message || err));
+                showToast('Gagal menyiapkan gambar: ' + (err.message || err), 'error');
             });
         }
 
