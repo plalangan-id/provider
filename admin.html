@@ -269,15 +269,15 @@
                 <div class="w-10 h-10 bg-emerald-600 rounded-2xl flex items-center justify-center">
                     <i class="fa-solid fa-wallet text-white text-base"></i>
                 </div>
-                <h3 class="text-base font-bold text-slate-800">Catat Transaksi </h3>
+                <h3 class="text-base font-bold text-slate-800">Catat Transaksi</h3>
             </div>
             
             <div class="space-y-3 text-xs">
                 <div>
                     <label class="block font-semibold text-slate-500 mb-1.5">Sumber / Sasaran Akun</label>
                     <select id="input-trans-akun" class="w-full border border-slate-200 rounded-2xl px-4 py-3 focus:outline-none focus:border-emerald-500 font-bold text-slate-800 bg-slate-50">
-                        <option value="DOMPET">Dompet </option>
-                        <option value="TABUNGAN">Tabungan </option>
+                        <option value="DOMPET">Dompet (Operasional)</option>
+                        <option value="TABUNGAN">Tabungan (Dana Induk)</option>
                     </select>
                 </div>
                 <div>
@@ -350,15 +350,6 @@
                 <p class="text-[9.5px] text-slate-500 font-medium tracking-widest uppercase mt-1.5">
                     Bukti Pembayaran Resmi
                 </p>
-                <!--<div class="mt-2.5">
-                    <table class="mx-auto border-collapse">
-                        <tr>
-                            <td class="border border-emerald-600 bg-emerald-50 text-emerald-700 font-black text-[10px] px-4 py-1.5 rounded tracking-widest uppercase text-center align-middle">
-                                LUNAS
-                            </td>
-                        </tr>
-                    </table>
-                </div>-->
             </div>
 
             <!-- ISI RINCIAN (100% TABLE AGAR ANTI-GESER DI HTML2CANVAS) -->
@@ -585,9 +576,11 @@
 
             let totalUangMasuk = dbAdminState.listPelanggan
                 .filter(p => p.statusTagihan === 'Lunas')
-                .reduce((sum, p) => sum + (p.totalBayar || 0), 0);
+                .reduce((sum, p) => sum + (Number(p.totalBayar) || 0), 0);
 
             const dataPending = dbAdminState.listPelanggan.filter(p => p.statusTagihan !== 'Lunas');
+            let totalBelumTertagih = dataPending
+                .reduce((sum, p) => sum + (Number(p.totalBayar) || 0), 0);
             
             let listAntreanHTML = "";
             if(dataPending.length === 0) {
@@ -604,7 +597,7 @@
                                 <span class="bg-red-50 text-red-500 font-bold text-[9px] px-2 py-0.5 rounded-md uppercase tracking-wider shrink-0">Belum Bayar</span>
                             </div>
                             <p class="text-[10px] text-slate-400 mt-0.5 truncate">${item.idUser} • ${item.tanggalAktivasi || '-'}</p>
-                            <div class="text-sm font-black text-red-500 mt-0.5">Rp ${(item.totalBayar || 0).toLocaleString('id-ID')}</div>
+                            <div class="text-sm font-black text-red-500 mt-0.5">Rp ${(Number(item.totalBayar) || 0).toLocaleString('id-ID')}</div>
                         </div>
                         <button type="button" 
                                 onclick="eksekusiBayarAdmin('${item.idUser}', '${item.nama}', this)" 
@@ -622,7 +615,7 @@
                     <div class="absolute -right-4 -bottom-10 w-24 h-24 bg-white opacity-10 rounded-full"></div>
                     
                     <h3 class="text-xs font-medium text-blue-100 tracking-wide">Total Belum Tertagih</h3>
-                    <div class="text-3xl font-black mt-2 tracking-tight">Rp ${dbAdminState.totalOmset.toLocaleString('id-ID')}</div>
+                    <div class="text-3xl font-black mt-2 tracking-tight">Rp ${totalBelumTertagih.toLocaleString('id-ID')}</div>
                     <div class="text-[10px] font-semibold bg-white/20 inline-block px-2.5 py-1 rounded-xl mt-2 mb-1 backdrop-blur-sm">● Total Masuk: Rp ${totalUangMasuk.toLocaleString('id-ID')}</div>
                     <p class="text-xs text-blue-100 mt-0.5">Periode  • ${bulanIni}</p>
                     
@@ -846,7 +839,7 @@
                 `;
             }
             // ====================================================================
-            // [TAB TABUNGAN ADMIN] PILIH BULAN RIWAYAT TRANSAKSI (DYNAMIC FILTER)
+            // [TAB TABUNGAN ADMIN] 2 KANTONG ANTI-MINUS (DOMPET BULANAN & TABUNGAN UTAMA)
             // ====================================================================
             else if (tabName === 'tabungan') {
                 if (!window.activeTabKeuangan) window.activeTabKeuangan = 'dompet';
@@ -889,24 +882,23 @@
                     return window.activeTabKeuangan === 'tabungan' ? akun === 'TABUNGAN' : akun === 'DOMPET';
                 });
 
-                // 3. Hitung Pengeluaran Bersih Sesuai Bulan yang Dipilih
-                let pengeluaranBulanPilihan = dataTabelSemua
-                    .filter(item => {
-                        if (!item.tanggal || !item.keluar) return false;
-                        const tgl = parseBulanTahun(item.tanggal);
-                        return tgl.bulan === blnAktifNum && tgl.tahun === thnAktifNum;
-                    })
-                    .reduce((sum, item) => sum + (Number(item.keluar) || 0), 0);
+                // 3. Hitung Pemasukan & Pengeluaran Khusus Bulan yang Dipilih (Akun DOMPET)
+                let dataDompetBulanIni = (dbAdminState.dataTabungan || []).filter(item => {
+                    const akun = (item.akun || 'DOMPET').toUpperCase();
+                    if (akun !== 'DOMPET' || !item.tanggal) return false;
+                    const tgl = parseBulanTahun(item.tanggal);
+                    return tgl.bulan === blnAktifNum && tgl.tahun === thnAktifNum;
+                });
 
-                // 4. Kalkulasi Nilai Saldo & Aset
-                let rawSaldo = Number(dbAdminState.saldoOperasional || 0);
+                let pemasukanManualBulanIni = dataDompetBulanIni.reduce((sum, item) => sum + (Number(item.masuk) || 0), 0);
+                let pengeluaranBulanPilihan = dataDompetBulanIni.reduce((sum, item) => sum + (Number(item.keluar) || 0), 0);
+
+                // 4. Kalkulasi Nilai Saldo & Aset (Anti-Minus dari Sisa Bulan Lalu)
+                let isBulanSekarang = (blnAktifNum === (skrg.getMonth() + 1) && thnAktifNum === skrg.getFullYear());
+                let pemasukanOperasional = (isBulanSekarang ? totalIuranMasuk : 0) + pemasukanManualBulanIni;
+
+                let saldoOperasionalTampil = pemasukanOperasional - pengeluaranBulanPilihan;
                 let rawTabungan = Number(dbAdminState.tabunganUtama || 0);
-
-                let saldoOperasionalTampil = rawSaldo; 
-                if (totalIuranMasuk > 0 && blnAktifNum === (skrg.getMonth() + 1) && thnAktifNum === skrg.getFullYear()) {
-                    saldoOperasionalTampil = totalIuranMasuk - pengeluaranBulanPilihan;
-                }
-
                 let totalSeluruhAset = saldoOperasionalTampil + rawTabungan;
 
                 // 5. Filter Data Tabel Riwayat Sesuai Bulan & Tahun yang Dipilih Admin
